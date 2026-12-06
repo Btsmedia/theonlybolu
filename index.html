@@ -19,6 +19,13 @@ h1,h2,h3{text-wrap:balance}
 .ix-name{transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .ix-row:hover .ix-name,.ix-row:focus-visible .ix-name{transform:translateX(12px)}
 .ix-link:hover{opacity:.7}
+
+.lbl-s{display:none}
+.dt-more{display:none;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #141413;border-radius:50%;background:none;color:#141413;padding:0;cursor:pointer;justify-self:end;transition:background .25s ease,color .25s ease}
+.dt-more svg{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.dt-meta.open .dt-more{background:#141413;color:#F4F2EE}
+.dt-meta.open .dt-more svg{transform:rotate(45deg)}
+@keyframes dtOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .ix-link{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:none}
 .ix-link.cur{text-decoration:underline;text-underline-offset:4px}
 .ct-chip{min-height:44px;padding:0 18px;border:1px solid #C9C4BA;border-radius:999px;background:transparent;color:#141413;font:inherit;font-size:14px;cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease}
@@ -55,11 +62,16 @@ h1,h2,h3{text-wrap:balance}
 .bb-light.on,.bb-light.on *{color:#F4F2EE!important}
 .bb:focus-visible{outline:2px solid #141413;outline-offset:4px}
 @media (max-width:760px){
-.dt-head{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:32px 0 24px!important}
-.dt-meta{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding-bottom:40px!important}
+.dt-head{grid-template-columns:minmax(0,1fr) auto!important;gap:12px 16px!important;padding:32px 0 24px!important;align-items:center!important}
+.dt-head>span:first-child{grid-column:1/-1}
+.dt-head .dt-site,.dt-head>span:last-child{min-height:44px!important;padding:0 18px!important;font-size:14px!important;justify-self:end}
+.lbl-l{display:none}.lbl-s{display:inline!important}
+.dt-meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px!important;row-gap:0!important;padding-bottom:40px!important;align-items:center}
 .dt-meta>span:first-child{display:none}
-.dt-head>a,.dt-head>span:last-child{justify-self:start}
-.dt-meta>div:last-child{grid-column:1/-1}
+.dt-more{display:inline-flex!important}
+.dt-x{grid-column:1/-1;display:none!important}
+.dt-meta.open .dt-x{display:block!important;margin-top:24px;animation:dtOpen .4s cubic-bezier(.22,1,.36,1) both}
+.dt-meta.open .dt-x:last-child{display:flex!important}
 .g-full,.g-half{grid-column:span 12!important}
 .g-quarter{grid-column:span 6!important}
 }
@@ -238,6 +250,8 @@ class C_V01_Index extends DCLogic {
       rows, pv, pvLayers, flLayers, d, isDetail, isContact,
       fl: { cls: s.flOn && s.blobs && Object.values(s.blobs).some((b) => b.on) ? 'on' : '' },
       pvHov: s.pvHov ? 'hov' : '',
+      metaCls: s.metaOpen ? 'open' : '', metaOpen: s.metaOpen ? 'true' : 'false',
+      toggleMeta: () => this.setState({ metaOpen: !this.state.metaOpen }),
       flShow: (e) => { this.track(e); this.setState({ flOn: true }); },
       flHide: () => this.setState({ flOn: false }),
       flMove: (e) => this.track(e),
@@ -335,15 +349,16 @@ ${(v.isDetail) ? html`
 <div class="dt-head" style="position: sticky; top: -20px; z-index: 5; background: #F4F2EE; display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 24px; align-items: end; padding: 40px 0 28px; border-bottom: 1px solid #D8D4CC">
 <span style="font-family: 'Geist Mono', monospace; font-size: 14px; color: #6B675F; font-variant-numeric: tabular-nums">${v.d.num} / ${v.d.count}</span>
 <h1 style="margin: 0; font-size: clamp(40px, 5.5vw, 88px); font-weight: 400; letter-spacing: -.04em; line-height: .95"><span class="mask ${v.d.anim}"><span style="view-transition-name: pj-title">${v.d.name}</span></span></h1>
-${(v.d.hasUrl) ? html`<a class="dt-site bb bb-dark" href=${v.d.url} target="_blank" rel="noopener" onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave} style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: #141413; color: #F4F2EE; text-decoration: none; font-size: 15px; white-space: nowrap"><span aria-hidden="true" class="bb-blob"></span><span>View website</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>` : null}
-${(v.d.noUrl) ? html`<span style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 999px; border: 1px dashed #B9B3A8; color: #6B675F; font-size: 15px; white-space: nowrap">Website link coming soon</span>` : null}
+${(v.d.hasUrl) ? html`<a class="dt-site bb bb-dark" href=${v.d.url} target="_blank" rel="noopener" onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave} style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: #141413; color: #F4F2EE; text-decoration: none; font-size: 15px; white-space: nowrap"><span aria-hidden="true" class="bb-blob"></span><span class="lbl-l">View website</span><span class="lbl-s">Visit</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>` : null}
+${(v.d.noUrl) ? html`<span style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 999px; border: 1px dashed #B9B3A8; color: #6B675F; font-size: 15px; white-space: nowrap"><span class="lbl-l">Website link coming soon</span><span class="lbl-s">Link soon</span></span>` : null}
 </div>
-<div class="dt-meta fade ${v.d.anim}" style="display: grid; grid-template-columns: 120px repeat(3, minmax(0, 1fr)) minmax(0, 2fr); gap: 24px; padding: 24px 0 64px; font-size: 14px; line-height: 1.55">
+<div class="dt-meta fade ${v.d.anim} ${v.metaCls}" style="display: grid; grid-template-columns: 120px repeat(3, minmax(0, 1fr)) minmax(0, 2fr); gap: 24px; padding: 24px 0 64px; font-size: 14px; line-height: 1.55">
 <span></span>
 <div><span style="display: block; font-family: 'Geist Mono', monospace; font-size: 12px; color: #6B675F">Year</span>${v.d.year}</div>
 <div><span style="display: block; font-family: 'Geist Mono', monospace; font-size: 12px; color: #6B675F">Type</span>${v.d.kind}</div>
-<div><span style="display: block; font-family: 'Geist Mono', monospace; font-size: 12px; color: #6B675F">Role</span><span style="white-space: pre-line; font-family: 'Geist Mono', monospace; font-size: 12px; line-height: 1.8">${v.d.roles}</span></div>
-<div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start"><p style="margin: 0; font-size: 18px; line-height: 1.5; color: #2E2C27">${v.d.desc}</p>
+<button class="dt-more" type="button" onClick=${v.toggleMeta} aria-expanded=${v.metaOpen} aria-label="Project details"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button>
+<div class="dt-x"><span style="display: block; font-family: 'Geist Mono', monospace; font-size: 12px; color: #6B675F">Role</span><span style="white-space: pre-line; font-family: 'Geist Mono', monospace; font-size: 12px; line-height: 1.8">${v.d.roles}</span></div>
+<div class="dt-x" style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start"><p style="margin: 0; font-size: 18px; line-height: 1.5; color: #2E2C27">${v.d.desc}</p>
 
 </div>
 </div>
