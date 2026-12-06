@@ -35,16 +35,27 @@ h1,h2,h3{text-wrap:balance}
 .mn-close:hover{background:#F4F2EE;color:#141413;border-color:#F4F2EE}
 .mn-body{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;padding-top:12vh}
 .mn-nav{display:flex;flex-direction:column;justify-content:space-between;gap:40px}
-.mn-a{display:flex;align-items:baseline;gap:16px;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:clamp(56px,8.5vw,128px);letter-spacing:-.05em;line-height:1.02;text-align:left;transition:opacity .3s ease}
-.mn-nav ol:hover .mn-a{opacity:.35}.mn-nav ol:hover .mn-a:hover{opacity:1}
+.mn-a{display:flex;align-items:baseline;gap:16px;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:clamp(56px,8.5vw,128px);letter-spacing:-.05em;line-height:1.02;text-align:left;width:calc(100% + 24px);margin-left:-12px;padding:0 12px;box-sizing:border-box}
 .mn-a.cur .mn-n{color:#F4F2EE}
 .mn-n{font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:0;color:#8A867D;width:40px;flex:none;transform:translateY(-.4em)}
 .mn-sup{font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:0;color:#8A867D;align-self:flex-start;margin-top:.6em}
 .mn-wa{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:#BDB8AE;text-decoration:none;align-self:flex-start}
 .mn-wa:hover{color:#F4F2EE}
 .mn-side{align-self:end;font-size:15px}
-.mn-p{display:flex;justify-content:space-between;width:100%;min-height:44px;align-items:center;border:0;border-top:1px solid #2B2A27;background:none;color:inherit;font:inherit;font-size:15px;padding:0;cursor:pointer;text-align:left;transition:padding .35s cubic-bezier(.22,1,.36,1)}
-.mn-p:hover{padding-left:8px}
+.mn-h .bb-blob{background:#F4F2EE}
+.mn-h>:not(.bb-blob){mix-blend-mode:difference}
+.mn-h .mn-n,.mn-h sup{color:#8A867D}
+.mn-h:focus-visible{outline:2px solid #F4F2EE;outline-offset:2px}
+.cur-t{position:fixed;inset:0;z-index:70;background:#141413;color:#F4F2EE;display:flex;flex-direction:column;justify-content:flex-end;padding:40px;box-sizing:border-box;pointer-events:none;clip-path:inset(0 0 100% 0);visibility:hidden}
+.cur-t.in{visibility:visible;clip-path:inset(0 0 0 0);transition:clip-path .7s cubic-bezier(.76,0,.24,1)}
+.cur-t.out{visibility:visible;clip-path:inset(0 0 100% 0);transition:clip-path .7s cubic-bezier(.76,0,.24,1)}
+.cur-n{font-family:'Geist Mono',monospace;font-size:13px;color:#8A867D;margin-bottom:12px}
+.cur-l{font-size:clamp(56px,8.5vw,128px);letter-spacing:-.05em;line-height:1}
+.cur-t .cur-i{opacity:0;transform:translateY(30px)}
+.cur-t.in .cur-i{opacity:1;transform:none;transition:opacity .4s ease .3s,transform .6s cubic-bezier(.22,1,.36,1) .3s}
+.cur-t.out .cur-i{opacity:0;transform:translateY(-20px);transition:opacity .25s ease,transform .4s ease}
+@media (max-width:760px){.cur-t{padding:28px 20px}}
+.mn-p{display:flex;justify-content:space-between;width:100%;min-height:44px;align-items:center;border:0;border-top:1px solid #2B2A27;background:none;color:inherit;font:inherit;font-size:15px;padding:0;cursor:pointer;text-align:left;padding:0 8px;margin:0 -8px;width:calc(100% + 16px)}
 .mn-i{opacity:0;transform:translateY(30px);transition:opacity .4s ease,transform .6s cubic-bezier(.22,1,.36,1)}
 .mn.on .mn-i{opacity:1;transform:none;transition-delay:calc(var(--d) + .3s)}
 @media (max-width:760px){.mn{padding:16px 20px 28px}.mn-body{grid-template-columns:1fr;padding-top:8vh;gap:48px}.mn-n{width:28px}.mn-a{gap:10px}}
@@ -202,12 +213,20 @@ class C_V01_Index extends DCLogic {
     }
   }
   nextPage(i) {
-    // Next project: the current page slides up and away, revealing the next one already sitting underneath it.
-    const root = typeof document !== 'undefined' ? document.documentElement : null;
-    if (!root || !document.startViewTransition || this.reduced()) { this.openPage(i); return; }
-    root.classList.add('vt-next');
-    const t = document.startViewTransition(() => new Promise((res) => this.setState({ vt: true, page: i, hover: i, nav: (this.state.nav || 0) + 1, blobs: {} }, () => { window.scrollTo(0, 0); res(); })));
-    t.finished.finally(() => root.classList.remove('vt-next'));
+    // Next project: a black curtain wipes down like the menu, the next project's name rises on it,
+    // the page swaps underneath, then the curtain retracts upward to reveal it.
+    if (typeof window === 'undefined' || this.reduced() || this.curBusy) { this.openPage(i); return; }
+    this.curBusy = true;
+    this.setState({ cur: 'in', curI: i });
+    setTimeout(() => {
+      this.setState({ vt: true, contact: false, page: i, hover: i, nav: (this.state.nav || 0) + 1, blobs: {}, menu: false }, () => {
+        window.scrollTo(0, 0);
+        setTimeout(() => {
+          this.setState({ cur: 'out' });
+          setTimeout(() => { this.curBusy = false; this.setState({ cur: null }); }, 750);
+        }, 350);
+      });
+    }, 750);
   }
   openPage(i) {
     this.morph({ contact: false, page: i, hover: i, nav: (this.state.nav || 0) + 1, blobs: {} }, () => { if (typeof window !== 'undefined') window.scrollTo(0, 0); });
@@ -285,6 +304,7 @@ class C_V01_Index extends DCLogic {
       rows, pv, pvLayers, flLayers, d, isDetail, isContact,
       fl: { cls: s.flOn && s.blobs && Object.values(s.blobs).some((b) => b.on) ? 'on' : '' },
       pvHov: s.pvHov ? 'hov' : '',
+      cur: { cls: s.cur || '', name: P[s.curI || 0].name, num: String((s.curI || 0) + 1).padStart(2, '0'), total: String(P.length).padStart(2, '0') },
       mn: { cls: s.menu ? 'on' : '', exp: s.menu ? 'true' : 'false', hidden: s.menu ? 'false' : 'true', count: String(P.length),
         work: (!isContact && !isDetail) ? 'cur' : '', contact: isContact ? 'cur' : '',
         proj: P.slice(0, 6).map((p, i) => ({ name: p.name, num: String(i + 1).padStart(2, '0'), go: () => { this.setMenu(false); this.openPage(i); } })) },
@@ -346,19 +366,20 @@ C_V01_Index.view = (v) => html`<div style="background: #F4F2EE; color: #141413; 
 <button class="ix-link" onClick=${v.goWork} style="font-weight: 600">Theonlybolu</button>
 <button class="mn-btn" onClick=${v.menuOpen} aria-expanded=${v.mn.exp} aria-controls="site-menu">Menu</button>
 </header>
+<div class="cur-t ${v.cur.cls}" aria-hidden="true"><span class="cur-i cur-n">${v.cur.num} / ${v.cur.total}</span><span class="cur-i cur-l">${v.cur.name}</span></div>
 <div id="site-menu" class="mn ${v.mn.cls}" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden=${v.mn.hidden}>
 <div class="mn-top"><span style="font-weight: 600">Theonlybolu</span><button class="mn-btn mn-close" onClick=${v.menuClose}>Close</button></div>
 <div class="mn-body">
 <nav aria-label="Main" class="mn-nav">
 <ol style="list-style: none; margin: 0; padding: 0">
-<li class="mn-i" style="--d: 0ms"><button class="mn-a ${v.mn.work}" onClick=${v.mWork}><span class="mn-n">01</span>Work<sup class="mn-sup">${v.mn.count}</sup></button></li>
-<li class="mn-i" style="--d: 60ms"><button class="mn-a" onClick=${v.mAbout}><span class="mn-n">02</span>About</button></li>
-<li class="mn-i" style="--d: 120ms"><button class="mn-a ${v.mn.contact}" onClick=${v.mContact}><span class="mn-n">03</span>Contact</button></li>
+<li class="mn-i" style="--d: 0ms"><button class="mn-a bb mn-h ${v.mn.work}" onClick=${v.mWork} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span class="mn-n">01</span><span>Work</span><sup class="mn-sup">${v.mn.count}</sup></button></li>
+<li class="mn-i" style="--d: 60ms"><button class="mn-a bb mn-h" onClick=${v.mAbout} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span class="mn-n">02</span><span>About</span></button></li>
+<li class="mn-i" style="--d: 120ms"><button class="mn-a bb mn-h ${v.mn.contact}" onClick=${v.mContact} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span class="mn-n">03</span><span>Contact</span></button></li>
 </ol>
 <a class="mn-i mn-wa" style="--d: 180ms" href="https://wa.me/2347067902071" target="_blank" rel="noopener">WhatsApp +234 706 790 2071 <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
 </nav>
 <div class="mn-i mn-side" style="--d: 220ms"><p style="margin: 0 0 12px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #8A867D">Recent projects</p>
-<ul style="list-style: none; margin: 0; padding: 0">${((v.mn.proj) || []).map((m, $index) => html`<li><button class="mn-p" onClick=${m.go}><span>${m.name}</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8A867D">${m.num}</span></button></li>`)}</ul></div>
+<ul style="list-style: none; margin: 0; padding: 0">${((v.mn.proj) || []).map((m, $index) => html`<li><button class="mn-p bb mn-h" onClick=${m.go} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>${m.name}</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8A867D">${m.num}</span></button></li>`)}</ul></div>
 </div>
 </div>
 
