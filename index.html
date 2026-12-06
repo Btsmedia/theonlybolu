@@ -26,6 +26,29 @@ h1,h2,h3{text-wrap:balance}
 .dt-meta.open .dt-more{background:#141413;color:#F4F2EE}
 .dt-meta.open .dt-more svg{transform:rotate(45deg)}
 @keyframes dtOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.mn-btn{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;border:1px solid currentColor;background:none;cursor:pointer;font-size:14px;transition:background .25s ease,color .25s ease}
+.mn-btn:hover{background:#141413;color:#F4F2EE;border-color:#141413}
+.mn{position:fixed;inset:0;z-index:60;background:#141413;color:#F4F2EE;display:flex;flex-direction:column;padding:24px 40px 40px;box-sizing:border-box;overflow:auto;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .7s cubic-bezier(.76,0,.24,1),visibility 0s linear .7s}
+.mn.on{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .7s cubic-bezier(.76,0,.24,1),visibility 0s}
+.mn-top{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.mn-close:hover{background:#F4F2EE;color:#141413;border-color:#F4F2EE}
+.mn-body{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;padding-top:12vh}
+.mn-nav{display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.mn-a{display:flex;align-items:baseline;gap:16px;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:clamp(56px,8.5vw,128px);letter-spacing:-.05em;line-height:1.02;text-align:left;transition:opacity .3s ease}
+.mn-nav ol:hover .mn-a{opacity:.35}.mn-nav ol:hover .mn-a:hover{opacity:1}
+.mn-a.cur .mn-n{color:#F4F2EE}
+.mn-n{font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:0;color:#8A867D;width:40px;flex:none;transform:translateY(-.4em)}
+.mn-sup{font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:0;color:#8A867D;align-self:flex-start;margin-top:.6em}
+.mn-wa{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:#BDB8AE;text-decoration:none;align-self:flex-start}
+.mn-wa:hover{color:#F4F2EE}
+.mn-side{align-self:end;font-size:15px}
+.mn-p{display:flex;justify-content:space-between;width:100%;min-height:44px;align-items:center;border:0;border-top:1px solid #2B2A27;background:none;color:inherit;font:inherit;font-size:15px;padding:0;cursor:pointer;text-align:left;transition:padding .35s cubic-bezier(.22,1,.36,1)}
+.mn-p:hover{padding-left:8px}
+.mn-i{opacity:0;transform:translateY(30px);transition:opacity .4s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+.mn.on .mn-i{opacity:1;transform:none;transition-delay:calc(var(--d) + .3s)}
+@media (max-width:760px){.mn{padding:16px 20px 28px}.mn-body{grid-template-columns:1fr;padding-top:8vh;gap:48px}.mn-n{width:28px}.mn-a{gap:10px}}
+@media (prefers-reduced-motion:reduce){.mn,.mn.on{transition:none}.mn-i,.mn.on .mn-i{transition:none;transform:none}}
 .ix-link{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:none}
 .ix-link.cur{text-decoration:underline;text-underline-offset:4px}
 .ct-chip{min-height:44px;padding:0 18px;border:1px solid #C9C4BA;border-radius:999px;background:transparent;color:#141413;font:inherit;font-size:14px;cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease}
@@ -136,6 +159,18 @@ class C_V01_Index extends DCLogic {
     blobs[i] = { x: Math.round(x), y: Math.round(y), on };
     this.setState(on ? { blobs, hover: i } : { blobs });
   }
+  setMenu(on) {
+    // Lock page scroll behind the menu; Escape closes it.
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+    if (on && !this.onKey) {
+      this.onKey = (e) => { if (e.key === 'Escape') this.setMenu(false); };
+      document.addEventListener('keydown', this.onKey);
+    } else if (!on && this.onKey) {
+      document.removeEventListener('keydown', this.onKey); this.onKey = null;
+    }
+    this.setState({ menu: on });
+    if (on) setTimeout(() => { const c = document.querySelector('.mn-close'); if (c) c.focus(); }, 50);
+  }
   track(e) {
     // Floating preview eases toward the cursor instead of snapping to it.
     this.fx = this.fx || { x: e.clientX, y: e.clientY, tx: e.clientX, ty: e.clientY, raf: 0 };
@@ -175,7 +210,7 @@ class C_V01_Index extends DCLogic {
     t.finished.finally(() => root.classList.remove('vt-next'));
   }
   openPage(i) {
-    this.morph({ page: i, hover: i, nav: (this.state.nav || 0) + 1, blobs: {} }, () => { if (typeof window !== 'undefined') window.scrollTo(0, 0); });
+    this.morph({ contact: false, page: i, hover: i, nav: (this.state.nav || 0) + 1, blobs: {} }, () => { if (typeof window !== 'undefined') window.scrollTo(0, 0); });
   }
   renderVals() {
     const P = [{"name": "Azalea", "kind": "Ecommerce", "year": "2026", "roles": "ECOMMERCE DESIGN\nNEXT.JS + SUPABASE\nPAYSTACK CHECKOUT", "desc": "Storefront for Azalea, a home finds, decor and kitchen brand in Ile-Ife. A custom Next.js and Supabase build with Paystack checkout, made for students and homeowners.", "bg": "#4B2A7B", "ink": "#F3EEFB", "url": "https://theazalea.com.ng", "preview": "/img/azalea-cover.jpg", "alt": "/img/azalea-hover.jpg", "main": "/img/azalea-main.jpg", "ph1": "/img/azalea-ph1.jpg", "ph2": "/img/azalea-ph2.jpg", "a": {"main": "/img/azalea-main.jpg", "mob1": "/img/azalea-mob1.jpg", "mob2": "/img/azalea-mob2.jpg", "ph1": "/img/azalea-ph1.jpg", "ph2": "/img/azalea-ph2.jpg", "ph3": "/img/azalea-ph3.jpg", "wide": "/img/azalea-wide.jpg", "sq1": "/img/azalea-sq1.jpg", "sq2": "/img/azalea-sq2.jpg", "sq3": "/img/azalea-sq3.jpg", "sq4": "/img/azalea-sq4.jpg", "p1": "/img/azalea-p1.jpg", "p2": "/img/azalea-p2.jpg", "bleed": "/img/azalea-bleed.jpg", "close": "/img/azalea-close.jpg"}}, {"name": "Onera Portal", "kind": "Web app", "year": "2026", "roles": "PRODUCT DESIGN\nUI/UX DESIGN\nWORKING PROTOTYPE", "desc": "A client portal and studio back office for my agency: contracts with e-sign, invoices, projects, calls and messages in one place. Built to become a multi-tenant SaaS any studio can sign up to.", "bg": "#E9EEF3", "ink": "#111111", "url": "", "preview": "/img/onera-cover.jpg", "alt": "/img/onera-hover.jpg", "main": "/img/onera-main.jpg", "ph1": "/img/onera-ph1.jpg", "ph2": "/img/onera-ph2.jpg", "a": {"main": "/img/onera-main.jpg", "mob1": "/img/onera-mob1.jpg", "mob2": "/img/onera-mob2.jpg", "ph1": "/img/onera-ph1.jpg", "ph2": "/img/onera-ph2.jpg", "ph3": "/img/onera-ph3.jpg", "wide": "/img/onera-wide.jpg", "sq1": "/img/onera-sq1.jpg", "sq2": "/img/onera-sq2.jpg", "sq3": "/img/onera-sq3.jpg", "sq4": "/img/onera-sq4.jpg", "p1": "/img/onera-p1.jpg", "p2": "/img/onera-p2.jpg", "bleed": "/img/onera-bleed.jpg", "close": "/img/onera-close.jpg"}}, {"name": "Gatepass", "kind": "Ticketing", "year": "2026", "roles": "PRODUCT PLAN\nUI/UX DESIGN\nMVP WEB APP", "desc": "My own event ticketing platform. Find events across Nigeria, pay in naira and get a QR ticket in seconds.", "bg": "#141414", "ink": "#F4F1EA", "url": "", "preview": "/img/gatepass-cover.jpg", "alt": "/img/gatepass-hover.jpg", "main": "/img/gatepass-main.jpg", "ph1": "/img/gatepass-ph1.jpg", "ph2": "/img/gatepass-ph2.jpg", "a": {"main": "/img/gatepass-main.jpg", "mob1": "/img/gatepass-mob1.jpg", "mob2": "/img/gatepass-mob2.jpg", "ph1": "/img/gatepass-ph1.jpg", "ph2": "/img/gatepass-ph2.jpg", "ph3": "/img/gatepass-ph3.jpg", "wide": "/img/gatepass-wide.jpg", "sq1": "/img/gatepass-sq1.jpg", "sq2": "/img/gatepass-sq2.jpg", "sq3": "/img/gatepass-sq3.jpg", "sq4": "/img/gatepass-sq4.jpg", "p1": "/img/gatepass-p1.jpg", "p2": "/img/gatepass-p2.jpg", "bleed": "/img/gatepass-bleed.jpg", "close": "/img/gatepass-close.jpg"}}, {"name": "Xentrahub", "kind": "Rebrand + web", "year": "2026", "roles": "ART DIRECTION\nUI DESIGN\nWEBSITE REBUILD", "desc": "A bright new direction for a digital marketplace: eSIMs, gift cards, refills and websites, plus Merchant and Child Panels for sellers.", "bg": "#1F5BFF", "ink": "#FFFFFF", "url": "https://xentrahub.com", "preview": "/img/xentrahub-cover.jpg", "alt": "/img/xentrahub-hover.jpg", "main": "/img/xentrahub-main.jpg", "ph1": "/img/xentrahub-ph1.jpg", "ph2": "/img/xentrahub-ph2.jpg", "a": {"main": "/img/xentrahub-main.jpg", "mob1": "/img/xentrahub-mob1.jpg", "mob2": "/img/xentrahub-mob2.jpg", "ph1": "/img/xentrahub-ph1.jpg", "ph2": "/img/xentrahub-ph2.jpg", "ph3": "/img/xentrahub-ph3.jpg", "wide": "/img/xentrahub-wide.jpg", "sq1": "/img/xentrahub-sq1.jpg", "sq2": "/img/xentrahub-sq2.jpg", "sq3": "/img/xentrahub-sq3.jpg", "sq4": "/img/xentrahub-sq4.jpg", "p1": "/img/xentrahub-p1.jpg", "p2": "/img/xentrahub-p2.jpg", "bleed": "/img/xentrahub-bleed.jpg", "close": "/img/xentrahub-close.jpg"}}, {"name": "Swaae Autos", "kind": "Pre-order site", "year": "2026", "roles": "WEB DESIGN\nPRE-ORDER FLOW", "desc": "Pre-order site for a car dealer: foreign-used and brand-new cars from the USA, Canada and UAE, reserved with a deposit.", "bg": "#C9CDD2", "ink": "#111111", "url": "", "preview": "/img/swaae-cover.jpg", "alt": "/img/swaae-hover.jpg", "main": "/img/swaae-main.jpg", "ph1": "/img/swaae-ph1.jpg", "ph2": "/img/swaae-ph2.jpg", "a": {"main": "/img/swaae-main.jpg", "mob1": "/img/swaae-mob1.jpg", "mob2": "/img/swaae-mob2.jpg", "ph1": "/img/swaae-ph1.jpg", "ph2": "/img/swaae-ph2.jpg", "ph3": "/img/swaae-ph3.jpg", "wide": "/img/swaae-wide.jpg", "sq1": "/img/swaae-sq1.jpg", "sq2": "/img/swaae-sq2.jpg", "sq3": "/img/swaae-sq3.jpg", "sq4": "/img/swaae-sq4.jpg", "p1": "/img/swaae-p1.jpg", "p2": "/img/swaae-p2.jpg", "bleed": "/img/swaae-bleed.jpg", "close": "/img/swaae-close.jpg"}}, {"name": "Jumpa", "kind": "Mobile app", "year": "2026", "roles": "PRODUCT DESIGN\nUI/UX DESIGN\nMOBILE APP", "desc": "Chat-first cross-border payments for Africa and the diaspora. Send, swap, save and spend across nine products, built on Stellar.", "bg": "#0F3D2E", "ink": "#EAF4EE", "url": "", "preview": "", "alt": "", "main": "", "ph1": "", "ph2": "", "a": {}}, {"name": "Harvey Nash E&P", "kind": "Website", "year": "[YEAR]", "roles": "WEB DESIGN\nDEVELOPMENT", "desc": "Website for a Lagos-based company doing oil and gas pipeline drone surveillance and construction contracting.", "bg": "#0A0F13", "ink": "#E8ECEF", "url": "https://harveynashep.com", "preview": "", "alt": "", "main": "", "ph1": "", "ph2": "", "a": {}}, {"name": "Nomurah", "kind": "Website", "year": "[YEAR]", "roles": "WEB DESIGN\nDEVELOPMENT", "desc": "[One-line description of the Nomurah website.]", "bg": "#1C1C1C", "ink": "#F2F2F2", "url": "https://nomurah.com.ng", "preview": "", "alt": "", "main": "", "ph1": "", "ph2": "", "a": {}}, {"name": "Blink", "kind": "Mobile app", "year": "[YEAR]", "roles": "UI/UX DESIGN\nMOBILE APP", "desc": "[One-line description of the Blink app.]", "bg": "#6C4CF5", "ink": "#FFFFFF", "url": "", "preview": "", "alt": "", "main": "", "ph1": "", "ph2": "", "a": {}}, {"name": "Korrect", "kind": "Mobile app", "year": "[YEAR]", "roles": "UI/UX DESIGN\nMOBILE APP", "desc": "[One-line description of the Korrect app.]", "bg": "#0E7C66", "ink": "#F1FBF8", "url": "", "preview": "", "alt": "", "main": "", "ph1": "", "ph2": "", "a": {}}, {"name": "Kwikchop", "kind": "Food platform", "year": "2026", "roles": "SITEMAP\nWEBSITE SUITE\nDESIGN SYSTEM", "desc": "An operating layer for Nigerian chefs: orders, payments and delivery handled so they can focus on cooking. Five portals, from the marketing site to the delivery app.", "bg": "#E2551B", "ink": "#FFF4E2", "url": "", "preview": "", "alt": "", "main": "", "ph1": "", "ph2": "", "a": {}}, {"name": "Glassie", "kind": "Mobile app", "year": "2026", "roles": "UI DESIGN\nPROTOTYPING", "desc": "A 12-screen skincare app flow in a dark luxury style, with scan animations and a gamified daily checklist.", "bg": "#F2B8C9", "ink": "#3A1D28", "url": "", "preview": "", "alt": "", "main": "", "ph1": "", "ph2": "", "a": {}}, {"name": "OAT Digitals", "kind": "Agency website", "year": "2026", "roles": "WEBSITE REBUILD\nFRAMER TO CODE", "desc": "Site for an iGaming player-acquisition agency, rebuilt from Framer into hand-written code and deployed on Vercel.", "bg": "#2B2470", "ink": "#FFFFFF", "url": "https://oatdigitals.com", "preview": "", "alt": "", "main": "", "ph1": "", "ph2": "", "a": {}}, {"name": "The Direction Layer", "kind": "Digital product", "year": "2026", "roles": "PRODUCT\nOFFER & FUNNEL", "desc": "A $10 AI design-direction kit for brand designers: playbook, prompt vault, Brand World Canvas, brief pack and Direction Lexicon.", "bg": "#F4E04D", "ink": "#111111", "url": "", "preview": "", "alt": "", "main": "", "ph1": "", "ph2": "", "a": {}}];
@@ -250,6 +285,14 @@ class C_V01_Index extends DCLogic {
       rows, pv, pvLayers, flLayers, d, isDetail, isContact,
       fl: { cls: s.flOn && s.blobs && Object.values(s.blobs).some((b) => b.on) ? 'on' : '' },
       pvHov: s.pvHov ? 'hov' : '',
+      mn: { cls: s.menu ? 'on' : '', exp: s.menu ? 'true' : 'false', hidden: s.menu ? 'false' : 'true', count: String(P.length),
+        work: (!isContact && !isDetail) ? 'cur' : '', contact: isContact ? 'cur' : '',
+        proj: P.slice(0, 6).map((p, i) => ({ name: p.name, num: String(i + 1).padStart(2, '0'), go: () => { this.setMenu(false); this.openPage(i); } })) },
+      menuOpen: () => this.setMenu(true),
+      menuClose: () => this.setMenu(false),
+      mWork: () => { this.setMenu(false); this.morph({ contact: false, page: null, blobs: {} }, () => { const w = document.getElementById('work'); if (w) w.scrollIntoView({ block: 'start' }); }); },
+      mAbout: () => { this.setMenu(false); this.morph({ contact: false, page: null, blobs: {} }, () => { const a = document.getElementById('about'); if (a) a.scrollIntoView({ block: 'start' }); }); },
+      mContact: () => { this.setMenu(false); this.morph({ contact: true, page: null, nav: (this.state.nav || 0) + 1, blobs: {} }, () => window.scrollTo(0, 0)); },
       metaCls: s.metaOpen ? 'open' : '', metaOpen: s.metaOpen ? 'true' : 'false',
       toggleMeta: () => this.setState({ metaOpen: !this.state.metaOpen }),
       flShow: (e) => { this.track(e); this.setState({ flOn: true }); },
@@ -301,8 +344,23 @@ C_V01_Index.view = (v) => html`<div style="background: #F4F2EE; color: #141413; 
 <div class="ix-wrap" style="max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px">
 <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 14px">
 <button class="ix-link" onClick=${v.goWork} style="font-weight: 600">Theonlybolu</button>
-<nav class="ix-nav" style="display: flex; gap: 28px"><button class="ix-link ${v.nav.work}" onClick=${v.goWork}>Work</button><button class="ix-link" onClick=${v.goAbout}>About</button><button class="ix-link ${v.nav.contact}" onClick=${v.goContact} aria-current=${v.nav.contactCur}>Contact</button></nav>
+<button class="mn-btn" onClick=${v.menuOpen} aria-expanded=${v.mn.exp} aria-controls="site-menu">Menu</button>
 </header>
+<div id="site-menu" class="mn ${v.mn.cls}" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden=${v.mn.hidden}>
+<div class="mn-top"><span style="font-weight: 600">Theonlybolu</span><button class="mn-btn mn-close" onClick=${v.menuClose}>Close</button></div>
+<div class="mn-body">
+<nav aria-label="Main" class="mn-nav">
+<ol style="list-style: none; margin: 0; padding: 0">
+<li class="mn-i" style="--d: 0ms"><button class="mn-a ${v.mn.work}" onClick=${v.mWork}><span class="mn-n">01</span>Work<sup class="mn-sup">${v.mn.count}</sup></button></li>
+<li class="mn-i" style="--d: 60ms"><button class="mn-a" onClick=${v.mAbout}><span class="mn-n">02</span>About</button></li>
+<li class="mn-i" style="--d: 120ms"><button class="mn-a ${v.mn.contact}" onClick=${v.mContact}><span class="mn-n">03</span>Contact</button></li>
+</ol>
+<a class="mn-i mn-wa" style="--d: 180ms" href="https://wa.me/2347067902071" target="_blank" rel="noopener">WhatsApp +234 706 790 2071 <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+</nav>
+<div class="mn-i mn-side" style="--d: 220ms"><p style="margin: 0 0 12px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #8A867D">Recent projects</p>
+<ul style="list-style: none; margin: 0; padding: 0">${((v.mn.proj) || []).map((m, $index) => html`<li><button class="mn-p" onClick=${m.go}><span>${m.name}</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8A867D">${m.num}</span></button></li>`)}</ul></div>
+</div>
+</div>
 
 ${(v.isIndex) ? html`
 <section class="ix-hero" style="display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 48px; align-items: end; padding: 120px 0 72px">
