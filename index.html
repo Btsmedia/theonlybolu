@@ -165,24 +165,10 @@ html.vt-next::view-transition-new(root){animation:vtUnder .9s cubic-bezier(.22,1
 @media (prefers-reduced-motion:reduce){.blob,.bb-blob{animation:none!important;transition:none!important}.ix-name,.ix-row,.pv-layer{transition:none!important}.mask>span,.fade{animation:none!important}}
 
 
-.ab{position:relative}
-.ab-thread{position:absolute;left:-22px;top:0;width:1px;height:var(--h, 0px);background:#fff;mix-blend-mode:difference;z-index:6;pointer-events:none}
-.ab-head{position:absolute;left:-4px;bottom:-5px;width:9px;height:9px;border-radius:50%;background:#fff}
-.ab-head:after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid #fff;opacity:.6;animation:abPulse 1.8s ease-out infinite}
-@keyframes abPulse{from{transform:scale(.4);opacity:.8}to{transform:scale(1.6);opacity:0}}
-.ab-tag{position:fixed;z-index:60;pointer-events:none;mix-blend-mode:difference;transition:opacity .3s ease;display:grid;overflow:hidden;height:24px;padding:0 10px;border-radius:999px;background:#fff;color:#000;font-family:'Geist Mono',monospace;font-size:11px;line-height:24px;white-space:nowrap}
-.ab-tag>span{grid-area:1 / 1;transform:translateY(-110%);opacity:0;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .4s ease}
-.ab-tag>span.on{transform:none;opacity:1}
-.ab-tag>span.out{transform:translateY(110%);opacity:0}
-.ab-tag[data-dir=up]>span:not(.on):not(.out){transform:translateY(110%)}
-.ab-tag[data-dir=up]>span.out{transform:translateY(-110%)}
-.ab-div{position:relative;height:0;pointer-events:none}
-.ab-div i{position:absolute;z-index:5;left:-22px;right:0;top:0;height:1px;background:#141413;transform-origin:left;transform:scaleX(var(--p, 0))}
-.ab-div b{position:absolute;z-index:5;right:0;top:10px;font-family:'Geist Mono',monospace;font-size:11px;font-weight:400;color:#6B675F;opacity:clamp(0, (var(--p, 0) - .7) * 4, 1);transform:translateY(calc((1 - clamp(0, (var(--p, 0) - .7) * 4, 1)) * -14px))}
 .ab-dm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
-.ab-dw{display:inline-block;transform:translateY(calc((1 - clamp(0, var(--dp, 1) * 3 - var(--i) * .16, 1)) * -105%))}
-@media (max-width:900px){.ab-thread,.ab-div i{left:-11px}.ab-tag{display:none}}
-@media (prefers-reduced-motion:reduce){.ab-dw{transform:none!important}.ab-div i{transform:none!important}.ab-div b{opacity:1!important;transform:none!important}.ab-head:after{animation:none}}
+.ab-dw{display:inline-block;transform:translateY(-105%);transition:transform .9s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i) * 70ms)}
+.ab-drop.in .ab-dw{transform:none}
+@media (prefers-reduced-motion:reduce){.ab-dw{transform:none!important}}
 .ab-lab{margin:0;font-family:'Geist Mono',monospace;font-size:12px;color:#6B675F}
 .ab-dark .ab-lab{color:#A9A398}
 .ab-btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border:0;border-radius:999px;font-family:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
@@ -243,7 +229,6 @@ class C_V01_Index extends DCLogic {
   componentDidMount() { this.abSync(); }
   componentDidUpdate() { this.abSync(); }
   componentWillUnmount() {
-    if (this.abTag) this.abTag.remove();
     if (this.abFn) { window.removeEventListener('scroll', this.abFn); window.removeEventListener('resize', this.abFn); }
     if (this.abIO) this.abIO.disconnect();
   }
@@ -255,21 +240,16 @@ class C_V01_Index extends DCLogic {
     const root = document.querySelector('.ab') || document.querySelector('.dt-gal');
     this.abRoot = root;
     if (this.abIO) { this.abIO.disconnect(); this.abIO = null; }
-    if (!root || !root.classList.contains('ab')) { if (this.abTag) this.abTag.style.opacity = '0'; }
     if (!root) { this.abEls = []; return; }
     const still = this.reduced();
-    const reveal = Array.from(root.querySelectorAll('.ab-r'));
+    const reveal = Array.from(root.querySelectorAll('.ab-r, .ab-drop'));
     if (still || !window.IntersectionObserver) reveal.forEach((el) => el.classList.add('in'));
     else {
       this.abIO = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); this.abIO.unobserve(en.target); } }), { rootMargin: '0px 0px -10% 0px' });
       reveal.forEach((el) => this.abIO.observe(el));
     }
     this.abEls = Array.from(document.querySelectorAll('[data-p]'));
-    this.abThread = root.querySelector('.ab-thread');
-    // The travelling tag lives outside the rendered tree (it is rewritten on every section change).
-    if (!this.abTag) { this.abTag = document.createElement('span'); this.abTag.className = 'ab-tag'; this.abTag.setAttribute('aria-hidden', 'true'); this.abTag.innerHTML = '<span class="on">00 — Hi, I&#39;m Bolu</span><span></span>'; document.documentElement.appendChild(this.abTag); }
-    this.abDivs = Array.from(root.querySelectorAll('.ab-div')); this.abCur = 0;
-    this.abIsAbout = root.classList.contains('ab');
+
     if (!this.abFn) {
       this.abFn = () => { if (!this.abRaf) this.abRaf = requestAnimationFrame(() => this.abRun()); };
       window.addEventListener('scroll', this.abFn, { passive: true });
@@ -280,35 +260,6 @@ class C_V01_Index extends DCLogic {
   abRun() {
     this.abRaf = 0;
     const vh = window.innerHeight, still = this.reduced();
-    if (this.abIsAbout && this.abRoot && this.abRoot.isConnected && this.abThread) {
-      // One thread runs down the page; its head sits at 62% of the screen. When it reaches a section it draws
-      // that section's divider, the divider pulls the heading words down, and the travelling tag swaps its label.
-      const rr = this.abRoot.getBoundingClientRect();
-      const head = still ? rr.height : Math.max(0, Math.min(rr.height, vh * 0.62 - rr.top));
-      this.abThread.style.setProperty('--h', head.toFixed(1) + 'px');
-      if (this.abTag) {
-        const tr = this.abThread.getBoundingClientRect();
-        this.abTag.style.left = (tr.left + 16) + 'px'; this.abTag.style.top = (tr.top + head - 12) + 'px';
-        this.abTag.style.opacity = (head > 0 && head < rr.height) ? '1' : '0';
-      }
-      let cur = 0;
-      this.abDivs.forEach((d, i) => {
-        const y = d.getBoundingClientRect().top - rr.top;
-        const p = still ? 1 : Math.max(0, Math.min(1, (head - y) / 220));
-        d.style.setProperty('--p', p.toFixed(3));
-        const sec = d.nextElementSibling; if (sec) sec.style.setProperty('--dp', p.toFixed(3));
-        if (head >= y) cur = i + 1;
-      });
-      if (cur !== this.abCur && this.abTag) {
-        const prev = this.abCur; this.abCur = cur;
-        const lab = cur === 0 ? "00 — Hi, I'm Bolu" : this.abDivs[cur - 1].dataset.n + ' — ' + this.abDivs[cur - 1].dataset.name;
-        const tg = this.abTag; tg.dataset.dir = cur > prev ? 'dn' : 'up';
-        const out = tg.querySelector('.on'); const nx = Array.from(tg.children).find((c) => c !== out);
-        nx.style.transition = 'none'; nx.className = ''; nx.textContent = lab; void nx.offsetWidth; nx.style.transition = '';
-        if (out) { out.className = 'out'; }
-        nx.className = 'on';
-      }
-    }
     (this.abEls || []).forEach((el, n) => {
       const r = el.getBoundingClientRect(); const m = el.dataset.p; let p;
       if (m === 'panel' || m === 'gal') {
@@ -655,7 +606,7 @@ ${((v.d.gallery) || []).map((g, $index) => html`
 ` : null}
 
 ${(v.isAbout) ? html`
-<div class="ab"><div class="ab-thread" aria-hidden="true"><span class="ab-head"></span></div>
+<div class="ab">
 <section class="ab-hero" style="display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: end; padding: 120px 0 72px">
 <h1 aria-label="Hi, I'm Bolu. I design it, then I build it." style="margin: 0; font-size: clamp(52px, 8vw, 128px); font-weight: 400; letter-spacing: -.05em; line-height: .94"><span aria-hidden="true"><span class="mask ${v.ct.anim}"><span style="animation-delay: 0ms">Hi,</span></span> <span class="mask ${v.ct.anim}"><span style="animation-delay: 60ms">I'm</span></span> <span class="mask ${v.ct.anim}"><span style="animation-delay: 120ms">Bolu.</span></span> <span class="mask ${v.ct.anim}"><span style="animation-delay: 180ms">I</span></span> <span class="mask ${v.ct.anim}"><span style="animation-delay: 240ms">design</span></span> <span class="mask ${v.ct.anim}"><span style="animation-delay: 300ms">it,</span></span> <span class="mask ${v.ct.anim}"><span style="animation-delay: 360ms">then</span></span> <span class="mask ${v.ct.anim}"><span style="animation-delay: 420ms">I</span></span> <span class="mask ${v.ct.anim}"><span style="animation-delay: 480ms">build</span></span> <span class="mask ${v.ct.anim}"><span style="animation-delay: 540ms">it.</span></span> </span></h1>
 <div class="fade ${v.ct.anim}" style="animation-delay: .45s; display: flex; flex-direction: column; gap: 28px">
@@ -665,17 +616,17 @@ ${(v.isAbout) ? html`
 </section>
 <div class="ab-facts" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding-bottom: 120px">
 <div class="ab-r" style="--d: 0ms; padding-top: 16px; border-top: 1px solid #141413"><div style="font-size: clamp(40px, 5vw, 72px); letter-spacing: -.05em; line-height: 1">15</div><p class="ab-lab" style="margin-top: 10px">Projects shipped</p></div><div class="ab-r" style="--d: 80ms; padding-top: 16px; border-top: 1px solid #141413"><div style="font-size: clamp(40px, 5vw, 72px); letter-spacing: -.05em; line-height: 1">11</div><p class="ab-lab" style="margin-top: 10px">Sectors</p></div><div class="ab-r" style="--d: 160ms; padding-top: 16px; border-top: 1px solid #141413"><div style="font-size: clamp(40px, 5vw, 72px); letter-spacing: -.05em; line-height: 1">1</div><p class="ab-lab" style="margin-top: 10px">Person, design to code</p></div><div class="ab-r" style="--d: 240ms; padding-top: 16px; border-top: 1px solid #141413"><div style="font-size: clamp(40px, 5vw, 72px); letter-spacing: -.05em; line-height: 1">[YEARS]</div><p class="ab-lab" style="margin-top: 10px">Years designing</p></div>
-</div><div class="ab-div" data-name="Who I am" data-n="01" aria-hidden="true"><i></i><b>01 — Who I am</b></div>
+</div>
 <section class="ab-two" style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; padding: 40px 0 160px">
 <p class="ab-lab" style="">Who I am</p>
 <p data-p="read" style="--n: 73; margin: 0; font-size: clamp(26px, 3.2vw, 46px); line-height: 1.2; letter-spacing: -.025em"><span class="ab-w" style="--i: 0">I </span><span class="ab-w" style="--i: 1">work </span><span class="ab-w" style="--i: 2">across </span><span class="ab-w" style="--i: 3">product </span><span class="ab-w" style="--i: 4">strategy, </span><span class="ab-w" style="--i: 5">brand </span><span class="ab-w" style="--i: 6">design </span><span class="ab-w" style="--i: 7">and </span><span class="ab-w" style="--i: 8">frontend, </span><span class="ab-w" style="--i: 9">from </span><span class="ab-w" style="--i: 10">the </span><span class="ab-w" style="--i: 11">first </span><span class="ab-w" style="--i: 12">idea </span><span class="ab-w" style="--i: 13">to </span><span class="ab-w" style="--i: 14">the </span><span class="ab-w" style="--i: 15">deployed </span><span class="ab-w" style="--i: 16">site. </span><span class="ab-w" style="--i: 17">Most </span><span class="ab-w" style="--i: 18">of </span><span class="ab-w" style="--i: 19">the </span><span class="ab-w" style="--i: 20">people </span><span class="ab-w" style="--i: 21">I </span><span class="ab-w" style="--i: 22">work </span><span class="ab-w" style="--i: 23">with </span><span class="ab-w" style="--i: 24">are </span><span class="ab-w" style="--i: 25">founders </span><span class="ab-w" style="--i: 26">who </span><span class="ab-w" style="--i: 27">need </span><span class="ab-w" style="--i: 28">to </span><span class="ab-w" style="--i: 29">look </span><span class="ab-w" style="--i: 30">established </span><span class="ab-w" style="--i: 31">fast </span><span class="ab-w" style="--i: 32">and </span><span class="ab-w" style="--i: 33">start </span><span class="ab-w" style="--i: 34">selling </span><span class="ab-w" style="--i: 35">straight </span><span class="ab-w" style="--i: 36">away: </span><span class="ab-w" style="--i: 37">a </span><span class="ab-w" style="--i: 38">home-goods </span><span class="ab-w" style="--i: 39">store </span><span class="ab-w" style="--i: 40">in </span><span class="ab-w" style="--i: 41">Ile-Ife, </span><span class="ab-w" style="--i: 42">a </span><span class="ab-w" style="--i: 43">pipeline </span><span class="ab-w" style="--i: 44">contractor </span><span class="ab-w" style="--i: 45">in </span><span class="ab-w" style="--i: 46">Lagos, </span><span class="ab-w" style="--i: 47">a </span><span class="ab-w" style="--i: 48">car </span><span class="ab-w" style="--i: 49">importer </span><span class="ab-w" style="--i: 50">taking </span><span class="ab-w" style="--i: 51">deposits </span><span class="ab-w" style="--i: 52">before </span><span class="ab-w" style="--i: 53">the </span><span class="ab-w" style="--i: 54">cars </span><span class="ab-w" style="--i: 55">land. </span><span class="ab-w" style="--i: 56">Because </span><span class="ab-w" style="--i: 57">I </span><span class="ab-w" style="--i: 58">design </span><span class="ab-w" style="--i: 59">and </span><span class="ab-w" style="--i: 60">write </span><span class="ab-w" style="--i: 61">the </span><span class="ab-w" style="--i: 62">code, </span><span class="ab-w" style="--i: 63">nothing </span><span class="ab-w" style="--i: 64">gets </span><span class="ab-w" style="--i: 65">lost </span><span class="ab-w" style="--i: 66">between </span><span class="ab-w" style="--i: 67">the </span><span class="ab-w" style="--i: 68">mockup </span><span class="ab-w" style="--i: 69">and </span><span class="ab-w" style="--i: 70">the </span><span class="ab-w" style="--i: 71">live </span><span class="ab-w" style="--i: 72">site. </span></p>
-</section><div class="ab-div" data-name="Services" data-n="02" aria-hidden="true"><i></i><b>02 — Services</b></div>
+</section>
 <section class="ab-bleed ab-dark" data-p="enter">
 <div class="ab-in ab-dark-in" style="padding-top: 140px; padding-bottom: 140px">
 <div class="ab-two" style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; margin-bottom: 72px"><p class="ab-lab" style="">Services</p><h2 class="ab-drop" style="margin: 0; font-size: clamp(40px, 5.4vw, 84px); font-weight: 400; letter-spacing: -.045em; line-height: .96; max-width: 980px" aria-label="What I can do for you."><span aria-hidden="true"><span class="ab-dm"><span class="ab-dw" style="--i: 0">What</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 1">I</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 2">can</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 3">do</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 4">for</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 5">you.</span></span> </span></h2></div>
 <div class="ab-svc ab-r" style="--d: 0ms"><p class="ab-lab" style="">01</p><h3>Brand identity</h3><p>Names, logos, type and colour that make a young business look established from day one.</p><p class="ab-lab" style="text-align: right">e.g. Harvey Nash E&P</p></div><div class="ab-svc ab-r" style="--d: 90ms"><p class="ab-lab" style="">02</p><h3>Websites & stores</h3><p>Marketing sites and online stores with naira checkout, built to sell, not just to look good.</p><p class="ab-lab" style="text-align: right">e.g. Azalea</p></div><div class="ab-svc ab-r" style="--d: 180ms"><p class="ab-lab" style="">03</p><h3>Product & app design</h3><p>Flows and screens for web and mobile apps, tested in working prototypes before anything ships.</p><p class="ab-lab" style="text-align: right">e.g. Jumpa</p></div><div class="ab-svc ab-r" style="--d: 270ms"><p class="ab-lab" style="">04</p><h3>Frontend build</h3><p>I write the code myself: Next.js, Supabase and Paystack, deployed on Vercel and handed over to you.</p><p class="ab-lab" style="text-align: right">e.g. Xentrahub</p></div><div style="border-top: 1px solid rgba(244,242,238,.16)"></div>
 </div>
-</section><div class="ab-div" data-name="Results" data-n="03" aria-hidden="true"><i></i><b>03 — Results</b></div>
+</section>
 <section style="padding: 160px 0 120px">
 <div class="ab-two" style="display: grid; grid-template-columns: 240px minmax(0, 1fr) auto; gap: 40px; align-items: end; margin-bottom: 56px"><p class="ab-lab" style="">Results</p><h2 class="ab-drop" style="margin: 0; font-size: clamp(40px, 5.4vw, 84px); font-weight: 400; letter-spacing: -.045em; line-height: .96" aria-label="Work that had a job to do."><span aria-hidden="true"><span class="ab-dm"><span class="ab-dw" style="--i: 0">Work</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 1">that</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 2">had</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 3">a</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 4">job</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 5">to</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 6">do.</span></span> </span></h2><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.goWork} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>All projects</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
 <div style="padding-bottom: 8vh"><article class="ab-case" data-p="cover" style="--k: 0">
@@ -707,17 +658,17 @@ ${(v.isAbout) ? html`
 </div>
 <img src="/img/swaae-cover.jpg" alt="Swaae Autos project cover" loading="lazy" />
 </article></div>
-</section><div class="ab-div" data-name="Process" data-n="04" aria-hidden="true"><i></i><b>04 — Process</b></div>
+</section>
 <section style="padding: 40px 0 180px">
 <div class="ab-two" style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; margin-bottom: 72px"><p class="ab-lab" style="">Process</p><h2 class="ab-drop" style="margin: 0; font-size: clamp(40px, 5.4vw, 84px); font-weight: 400; letter-spacing: -.045em; line-height: .96" aria-label="Five steps, no handoffs."><span aria-hidden="true"><span class="ab-dm"><span class="ab-dw" style="--i: 0">Five</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 1">steps,</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 2">no</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 3">handoffs.</span></span> </span></h2></div>
 <div class="ab-steps" data-p="through"><div class="ab-step" style="--i: 0"><p class="ab-lab" style="margin-top: 12px">01</p><h3 style="margin: 28px 0 12px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; letter-spacing: -.03em">Brief</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A4740">We talk through what the business needs to win, and what the site or app has to do about it.</p></div><div class="ab-step" style="--i: 1"><p class="ab-lab" style="margin-top: 12px">02</p><h3 style="margin: 28px 0 12px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; letter-spacing: -.03em">Direction</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A4740">I set one clear look with references, so we agree on the feel before any screens get drawn.</p></div><div class="ab-step" style="--i: 2"><p class="ab-lab" style="margin-top: 12px">03</p><h3 style="margin: 28px 0 12px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; letter-spacing: -.03em">Design</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A4740">Every page with your real content. No lorem ipsum, no surprises when it gets built.</p></div><div class="ab-step" style="--i: 3"><p class="ab-lab" style="margin-top: 12px">04</p><h3 style="margin: 28px 0 12px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; letter-spacing: -.03em">Build</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A4740">I code it myself, so what you approved is what goes live. Payments and logins included.</p></div><div class="ab-step" style="--i: 4"><p class="ab-lab" style="margin-top: 12px">05</p><h3 style="margin: 28px 0 12px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; letter-spacing: -.03em">Launch</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A4740">Live on your domain, with a walkthrough so you and your team can run it without me.</p></div></div>
-</section><div class="ab-div" data-name="Reviews" data-n="05" aria-hidden="true"><i></i><b>05 — Reviews</b></div>
+</section>
 <section style="padding: 0 0 180px">
 <div class="ab-two" style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px"><p class="ab-lab" style="">Reviews</p>
 <div><figure class="ab-r" style="margin: 0 0 72px"><blockquote class="ab-q">“[Two lines from the Azalea founder on what changed once the store went live.]”</blockquote><div style="margin-top: 28px"><p class="ab-lab" style="">[Client name], Azalea</p></div></figure>
 <div class="ab-quotes" style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px"><figure class="ab-r" style="--d: 0ms; margin: 0; padding-top: 20px; border-top: 1px solid #D8D4CC"><blockquote style="margin: 0 0 16px; font-size: 20px; line-height: 1.45">“[A line from Harvey Nash E&P on how the new brand landed with their clients.]”</blockquote><p class="ab-lab" style="">[Client name], Harvey Nash E&P</p></figure><figure class="ab-r" style="--d: 120ms; margin: 0; padding-top: 20px; border-top: 1px solid #D8D4CC"><blockquote style="margin: 0 0 16px; font-size: 20px; line-height: 1.45">“[A line from Swaae Autos on taking deposits before the cars landed.]”</blockquote><p class="ab-lab" style="">[Client name], Swaae Autos</p></figure></div></div>
 </div>
-</section><div class="ab-div" data-name="Next step" data-n="06" aria-hidden="true"><i></i><b>06 — Next step</b></div>
+</section>
 <section class="ab-bleed ab-dark" data-p="enter" style="margin-bottom: 0">
 <div class="ab-in ab-dark-in" style="padding-top: 160px; padding-bottom: 120px">
 <p class="ab-lab" style="">Next step</p>
