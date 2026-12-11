@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Theonlybolu — Projects CMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F2EE;--ink:#141413;--mut:#6B675F;--line:#D8D4CC;--card:#ECE9E3;--bad:#A23B2A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif;font-size:15px}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 32px 96px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:48px}
+.brand{font-weight:600}
+.mono{font-family:'Geist Mono',monospace;font-size:12px;color:var(--mut)}
+h1{margin:0;font-size:clamp(40px,6vw,72px);font-weight:400;letter-spacing:-.045em;line-height:.95}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sm{min-height:34px;padding:0 14px;font-size:13px}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.icon{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.icon:hover{border-color:var(--ink)}
+.row{display:grid;grid-template-columns:88px minmax(0,1fr) 150px 70px 120px auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.thumb{width:88px;aspect-ratio:4/3;border-radius:4px;background:var(--card) center/cover;display:flex;align-items:center;justify-content:center}
+.name{font-size:22px;letter-spacing:-.02em}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;cursor:pointer;background:transparent}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 32px}
+.f{display:flex;flex-direction:column;gap:8px}
+.f.full{grid-column:1/-1}
+.f input,.f textarea,.f select{width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent;outline:none;font-size:17px}
+.f input:focus,.f textarea:focus{border-color:var(--ink)}
+.f textarea{resize:vertical;line-height:1.45}
+.hint{font-size:12px;color:var(--mut)}
+.colors{display:flex;gap:16px}
+.colors label{display:flex;align-items:center;gap:10px}
+.colors input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;padding:0;background:none;cursor:pointer}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.slot{border:1px dashed var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.slot .img{aspect-ratio:4/3;border-radius:4px;background:var(--card) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut)}
+.slot .b{display:flex;gap:6px;flex-wrap:wrap}
+.team{display:flex;flex-direction:column;gap:8px}
+.team .t{display:grid;grid-template-columns:1fr 1fr 34px;gap:12px}
+.team input{padding:10px 0}
+.bar{position:sticky;bottom:0;margin-top:40px;padding:16px 0;background:var(--bg);border-top:1px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.note{font-size:13px;color:var(--mut)}
+.note.bad{color:var(--bad)}
+.login{max-width:420px;margin:12vh auto 0}
+.login .f{margin-top:24px}
+.hidden{display:none!important}
+.sec{margin:48px 0 16px;display:flex;justify-content:space-between;align-items:end;gap:16px;border-bottom:1px solid var(--ink);padding-bottom:10px}
+.sec h2{margin:0;font-size:24px;font-weight:400;letter-spacing:-.02em}
+@media (max-width:760px){.wrap{padding:20px}.row{grid-template-columns:64px minmax(0,1fr) auto}.row .hide-s{display:none}.thumb{width:64px}.form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="brand">Theonlybolu <span class="mono">· CMS</span></span><span id="who" class="mono"></span></header>
+
+<section id="v-setup" class="hidden">
+<h1>Almost there.</h1>
+<p style="max-width:560px;line-height:1.5;color:var(--mut);margin:24px 0">The CMS can't find your Supabase settings yet. In Vercel, open the theonlybolu project, go to Settings → Environment Variables and add <span class="mono">SUPABASE_URL</span> and <span class="mono">SUPABASE_ANON_KEY</span> from your Supabase project (Project Settings → API). Then redeploy and reload this page.</p>
+</section>
+
+<section id="v-login" class="hidden login">
+<h1>Sign in.</h1>
+<form id="login-form">
+<div class="f"><span class="mono">Email</span><input id="email" type="email" autocomplete="username" value="theonlybolu@icloud.com" required></div>
+<div class="f"><span class="mono">Password</span><input id="pass" type="password" autocomplete="current-password" required></div>
+<div style="display:flex;align-items:center;gap:16px;margin-top:32px"><button class="btn" type="submit">Sign in</button><span id="login-note" class="note" role="status"></span></div>
+</form>
+</section>
+
+<section id="v-list" class="hidden">
+<div style="display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:40px;flex-wrap:wrap">
+<h1>Projects.</h1>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn ghost" href="/" target="_blank">View site ↗</a><button class="btn" id="new">New project</button><button class="btn ghost" id="out">Sign out</button></div>
+</div>
+<p class="note" style="margin:0 0 16px">Changes show on the site as soon as you save. Use the arrows to change the order on the Work page.</p>
+<div id="list"></div>
+<div style="border-top:1px solid var(--line)"></div>
+<p id="list-note" class="note" role="status"></p>
+</section>
+
+<section id="v-edit" class="hidden">
+<button class="btn ghost sm" id="back">← All projects</button>
+<h1 id="ed-title" style="margin:28px 0 8px">New project</h1>
+<p class="mono" id="ed-sub"></p>
+<form id="ed" autocomplete="off">
+<div class="sec"><h2>Basics</h2></div>
+<div class="form">
+<div class="f"><span class="mono">Name</span><input name="name" required placeholder="Azalea"></div>
+<div class="f"><span class="mono">Year</span><input name="year" placeholder="2026"></div>
+<div class="f full"><span class="mono">Headline</span><input name="headline" placeholder="A home-goods brand, selling from its own store."><span class="hint">One short line about the outcome. Shown on the project page and the curtain.</span></div>
+<div class="f"><span class="mono">Sector (short)</span><input name="sector" placeholder="Retail"><span class="hint">Shown in the Work list.</span></div>
+<div class="f"><span class="mono">Sector (long)</span><input name="sector_long" placeholder="Retail · Home & living"><span class="hint">Shown on the project page.</span></div>
+<div class="f"><span class="mono">Type</span><input name="kind" placeholder="Ecommerce"></div>
+<div class="f"><span class="mono">Website link</span><input name="url" type="url" placeholder="https://"><span class="hint">Leave empty to show "Website link coming soon".</span></div>
+<div class="f full"><span class="mono">Description</span><textarea name="description" rows="3" placeholder="Two or three lines about the project."></textarea></div>
+<div class="f full"><span class="mono">Your roles</span><textarea name="roles" rows="3" placeholder="WEB DESIGN&#10;DEVELOPMENT"></textarea><span class="hint">One per line.</span></div>
+<div class="f"><span class="mono">Colours (used when there's no image)</span><div class="colors"><label><input type="color" name="bg"> <span class="hint">Background</span></label><label><input type="color" name="ink"> <span class="hint">Text</span></label></div></div>
+<div class="f"><span class="mono">Visibility</span><label style="display:flex;gap:10px;align-items:center;padding:12px 0"><input type="checkbox" name="published" style="width:auto"> Show on the site</label></div>
+</div>
+<div class="sec"><h2>Collaborators</h2><button type="button" class="btn ghost sm" id="add-team">Add person</button></div>
+<div id="team" class="team"></div>
+<p class="hint">You're always listed first. Add anyone else who worked on it.</p>
+<div class="sec"><h2>Images</h2><span class="hint">JPG or PNG, under 5 MB each</span></div>
+<div id="slots" class="slots"></div>
+<div class="bar"><span id="ed-note" class="note" role="status"></span><span style="display:flex;gap:10px"><button type="button" class="btn danger sm hidden" id="del">Delete project</button><button class="btn" type="submit" id="save">Save</button></span></div>
+</form>
+</section>
+</div>
+
+<script type="module">
+import { createClient } from './supabase.js';
+
+const SLOTS = [
+  ['cover', 'Cover', 'First image and list preview · 16:10'], ['hover', 'Hover', 'Shown when hovering the preview'],
+  ['main', 'Main', 'Wide · 16:10'], ['mob1', 'Half 1', 'Portrait · 4:5'], ['mob2', 'Half 2', 'Portrait · 4:5'],
+  ['ph1', 'Phone 1', 'Phone screen · 9:19'], ['ph2', 'Phone 2', 'Phone screen · 9:19'], ['ph3', 'Phone 3', 'Phone screen · 9:19'],
+  ['wide', 'Wide', 'Panorama · 16:7'], ['sq1', 'Square 1', '1:1'], ['sq2', 'Square 2', '1:1'], ['sq3', 'Square 3', '1:1'], ['sq4', 'Square 4', '1:1'],
+  ['p1', 'Tall 1', '3:4'], ['p2', 'Tall 2', '3:4'], ['bleed', 'Full bleed', '16:9'], ['close', 'Closing', 'Very wide · 21:9']
+];
+const $ = (s) => document.querySelector(s);
+const show = (id) => ['setup', 'login', 'list', 'edit'].forEach((v) => $('#v-' + v).classList.toggle('hidden', v !== id));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let sb, rows = [], cur = null;
+
+async function boot() {
+  let cfg = {};
+  try { cfg = await (await fetch('/api/config')).json(); } catch (e) {}
+  if (!cfg.url || !cfg.anonKey) { show('setup'); return; }
+  sb = createClient(cfg.url, cfg.anonKey);
+  const { data } = await sb.auth.getSession();
+  if (data.session) start(data.session); else show('login');
+}
+
+$('#login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#login-note').textContent = 'Signing in…'; $('#login-note').className = 'note';
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pass').value });
+  if (error) { $('#login-note').textContent = error.message; $('#login-note').className = 'note bad'; return; }
+  start(data.session);
+});
+$('#out').onclick = async () => { await sb.auth.signOut(); show('login'); $('#who').textContent = ''; };
+
+async function start(session) {
+  $('#who').textContent = session.user.email;
+  await load(); show('list');
+}
+
+async function load() {
+  const { data, error } = await sb.from('projects').select('*').order('position');
+  if (error) { $('#list-note').textContent = error.message; $('#list-note').className = 'note bad'; return; }
+  rows = data; renderList();
+}
+
+function renderList() {
+  $('#list').innerHTML = rows.map((r, i) => {
+    const c = (r.images || {}).cover;
+    return `<div class="row">
+      <div class="thumb" style="${c ? `background-image:url('${esc(c)}')` : `background-color:${esc(r.bg)}`}">${c ? '' : `<span class="mono">${String(i + 1).padStart(2, '0')}</span>`}</div>
+      <div><div class="name">${esc(r.name)}</div><div class="mono">${esc(r.headline || 'No headline yet')}</div></div>
+      <div class="mono hide-s">${esc(r.sector)}</div>
+      <div class="mono hide-s">${esc(r.year)}</div>
+      <div class="hide-s"><button class="pill ${r.published ? 'on' : ''}" data-pub="${i}">${r.published ? 'Live' : 'Hidden'}</button></div>
+      <div class="acts"><button class="icon" title="Move up" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button><button class="icon" title="Move down" data-dn="${i}" ${i === rows.length - 1 ? 'disabled' : ''}>↓</button><button class="btn ghost sm" data-ed="${i}">Edit</button></div>
+    </div>`;
+  }).join('');
+}
+
+$('#list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ed) return edit(rows[+b.dataset.ed]);
+  if (b.dataset.pub) { const r = rows[+b.dataset.pub]; await save1(r.id, { published: !r.published }); return load(); }
+  const i = +(b.dataset.up ?? b.dataset.dn); if (Number.isNaN(i)) return;
+  const j = b.dataset.up ? i - 1 : i + 1;
+  [rows[i], rows[j]] = [rows[j], rows[i]];
+  renderList();
+  // Write the new order back as consecutive positions.
+  await Promise.all(rows.map((r, k) => r.position === k ? null : save1(r.id, { position: k }).then(() => { r.position = k; })));
+});
+
+async function save1(id, patch) {
+  const { error } = await sb.from('projects').update(patch).eq('id', id);
+  if (error) { $('#list-note').textContent = error.message; $('#list-note').className = 'note bad'; }
+}
+
+$('#new').onclick = () => edit(null);
+$('#back').onclick = () => { load(); show('list'); };
+
+function edit(r) {
+  cur = r ? structuredClone(r) : { name: '', kind: '', sector: '', sector_long: '', headline: '', year: String(new Date().getFullYear()), roles: '', description: '', url: '', bg: '#2B2A27', ink: '#F4F2EE', team: [], images: {}, published: false, position: rows.length };
+  const f = $('#ed');
+  ['name', 'kind', 'sector', 'sector_long', 'headline', 'year', 'roles', 'description', 'url', 'bg', 'ink'].forEach((k) => { f.elements[k].value = cur[k] ?? ''; });
+  f.elements.published.checked = !!cur.published;
+  $('#ed-title').textContent = r ? r.name : 'New project';
+  $('#ed-sub').textContent = r ? 'Last saved ' + new Date(r.updated_at).toLocaleString() : 'Starts hidden. Tick "Show on the site" when it\'s ready.';
+  $('#del').classList.toggle('hidden', !r);
+  $('#ed-note').textContent = ''; $('#ed-note').className = 'note';
+  renderTeam(); renderSlots(); show('edit'); window.scrollTo(0, 0);
+}
+
+function renderTeam() {
+  $('#team').innerHTML = (cur.team || []).map((t, i) => `<div class="t"><div class="f"><input data-t="${i}" data-k="name" placeholder="Name" value="${esc(t.name)}"></div><div class="f"><input data-t="${i}" data-k="role" placeholder="Role, e.g. Copywriting" value="${esc(t.role)}"></div><button type="button" class="icon" data-rm="${i}" title="Remove">×</button></div>`).join('') || '<p class="note" style="margin:0">Just you on this one.</p>';
+}
+$('#team').addEventListener('input', (e) => { const i = e.target.dataset.t; if (i !== undefined) cur.team[+i][e.target.dataset.k] = e.target.value; });
+$('#team').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (b) { cur.team.splice(+b.dataset.rm, 1); renderTeam(); } });
+$('#add-team').onclick = () => { cur.team = cur.team || []; cur.team.push({ name: '', role: '' }); renderTeam(); };
+
+function renderSlots() {
+  const im = cur.images || {};
+  $('#slots').innerHTML = SLOTS.map(([k, label, hint]) => `<div class="slot">
+    <div class="img" style="${im[k] ? `background-image:url('${esc(im[k])}')` : ''}">${im[k] ? '' : 'Empty'}</div>
+    <div><div style="font-size:14px">${label}</div><div class="hint">${hint}</div></div>
+    <div class="b"><label class="btn ghost sm" style="cursor:pointer">${im[k] ? 'Replace' : 'Upload'}<input type="file" accept="image/*" data-up="${k}" hidden></label>${im[k] ? `<button type="button" class="btn ghost sm" data-clear="${k}">Remove</button>` : ''}</div>
+  </div>`).join('');
+}
+$('#slots').addEventListener('click', (e) => { const b = e.target.closest('[data-clear]'); if (b) { delete cur.images[b.dataset.clear]; renderSlots(); } });
+$('#slots').addEventListener('change', async (e) => {
+  const inp = e.target; const k = inp.dataset.up; const file = inp.files && inp.files[0]; if (!k || !file) return;
+  if (file.size > 5 * 1024 * 1024) { note('That image is over 5 MB. Export it smaller and try again.', true); return; }
+  note('Uploading ' + file.name + '…');
+  const slug = (cur.name || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
+  const path = slug + '/' + k + '-' + Date.now() + '.' + (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const { error } = await sb.storage.from('project-images').upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type });
+  if (error) { note(error.message, true); return; }
+  cur.images = cur.images || {};
+  cur.images[k] = sb.storage.from('project-images').getPublicUrl(path).data.publicUrl;
+  renderSlots(); note('Uploaded. Press Save to publish the change.');
+});
+
+function note(t, bad) { $('#ed-note').textContent = t; $('#ed-note').className = 'note' + (bad ? ' bad' : ''); }
+
+$('#ed').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const rec = {};
+  ['name', 'kind', 'sector', 'sector_long', 'headline', 'year', 'roles', 'description', 'url', 'bg', 'ink'].forEach((k) => { rec[k] = f.elements[k].value.trim(); });
+  rec.roles = rec.roles.split('\n').map((x) => x.trim()).filter(Boolean).join('\n');
+  rec.published = f.elements.published.checked;
+  rec.team = (cur.team || []).filter((t) => (t.name || '').trim());
+  rec.images = cur.images || {};
+  if (!rec.name) { note('Give the project a name first.', true); return; }
+  $('#save').disabled = true; note('Saving…');
+  const q = cur.id ? sb.from('projects').update(rec).eq('id', cur.id).select().single() : sb.from('projects').insert(Object.assign({ position: cur.position }, rec)).select().single();
+  const { data, error } = await q;
+  $('#save').disabled = false;
+  if (error) { note(error.message, true); return; }
+  cur = data; $('#ed-title').textContent = data.name; $('#del').classList.remove('hidden');
+  $('#ed-sub').textContent = 'Last saved ' + new Date(data.updated_at).toLocaleString();
+  note(data.published ? 'Saved. It\'s live on the site now.' : 'Saved. Hidden from the site until you tick "Show on the site".');
+});
+
+$('#del').onclick = async () => {
+  if (!cur || !cur.id) return;
+  if (!confirm('Delete "' + cur.name + '"? This removes it from the site and can\'t be undone.')) return;
+  const { error } = await sb.from('projects').delete().eq('id', cur.id);
+  if (error) { note(error.message, true); return; }
+  await load(); show('list');
+};
+
+boot();
+</script>
+</body>
+</html>
