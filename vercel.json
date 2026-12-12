@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/((?!api/|admin|img/|vendor/|supabase/).*)", "destination": "/index.html" }
+  ]
+}
