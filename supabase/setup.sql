@@ -76,9 +76,9 @@ PRE-ORDER FLOW', 'Pre-orders for imported cars from the USA, Canada and UAE. Pic
 (7, 'Unfold', 'Landing page', 'Social', 'Social · Consumer app', 'A landing page that sells the feeling, then the download.', '2026', 'WEB DESIGN', 'Landing page for Unfold, a social app for sharing everyday moments with your people. Big, warm photography up top, the app on show underneath, and one way in: download.', '', '#1E1D1B', '#F4F2EE', '[]'::jsonb, '{"cover": "/img/unfold-cover.jpg", "main": "/img/unfold-main.jpg"}'::jsonb),
 (8, 'Nomurah', 'Website', 'Website', 'Website · Launching soon', 'A new home for Nomurah, launching soon.', '2025', 'WEB DESIGN
 DEVELOPMENT', 'Website design and build for Nomurah. The full case study goes up the day the site launches.', '', '#1C1C1C', '#F2F2F2', '[]'::jsonb, '{}'::jsonb),
-(9, 'Blink', 'Mobile app', 'Mobile app', 'Mobile app · UI/UX', 'A mobile app, designed flow by flow.', '', 'UI/UX DESIGN
+(9, 'Blink', 'Mobile app', 'Mobile app', 'Mobile app · UI/UX', 'A mobile app, designed flow by flow.', '2026', 'UI/UX DESIGN
 MOBILE APP', 'UI/UX design for the Blink mobile app, from the first rough flows to the final screens. Full case study coming soon.', '', '#6C4CF5', '#FFFFFF', '[]'::jsonb, '{}'::jsonb),
-(10, 'Korrect', 'Mobile app', 'Mobile app', 'Mobile app · UI/UX', 'Every screen of the Korrect app, designed.', '', 'UI/UX DESIGN
+(10, 'Korrect', 'Mobile app', 'Mobile app', 'Mobile app · UI/UX', 'Every screen of the Korrect app, designed.', '2026', 'UI/UX DESIGN
 MOBILE APP', 'UI/UX design for the Korrect mobile app, covering the core flows and the visual system that holds them together. Full case study coming soon.', '', '#0E7C66', '#F1FBF8', '[]'::jsonb, '{}'::jsonb),
 (11, 'Kwikchop', 'Food platform', 'Food', 'Food & hospitality', 'Chefs cook. Kwikchop handles the rest.', '2026', 'SITEMAP
 WEBSITE SUITE
