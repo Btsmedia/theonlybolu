@@ -185,6 +185,20 @@ html.vt-next::view-transition-new(root){animation:vtUnder .9s cubic-bezier(.22,1
 @media (prefers-reduced-motion:reduce){.blob,.bb-blob{animation:none!important;transition:none!important}.ix-name,.ix-row,.pv-layer{transition:none!important}.mask>span,.fade{animation:none!important}}
 
 
+.ab-hs{position:relative;height:var(--hs-h, 300vh)}
+.ab-hs-pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.ab-hs-track{display:flex;align-items:flex-start;gap:32px;padding:0 max(40px, calc((100vw - 1360px) / 2 + 40px));will-change:transform;transform:translate3d(var(--hs-x, 0px), 0, 0)}
+.ab-hs-intro{flex:none;width:420px;padding-top:24px}
+.ab-hc{flex:none;width:min(540px, 38vw)}
+.ab-hc img{display:block;width:100%;aspect-ratio:16 / 10;object-fit:cover;border-radius:4px;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.ab-hc:hover img{transform:scale(.985)}
+.ab-hs-end{flex:none;width:1px}
+.ab-hs-foot{position:absolute;left:max(40px, calc((100vw - 1360px) / 2 + 40px));right:max(40px, calc((100vw - 1360px) / 2 + 40px));bottom:40px;display:flex;align-items:center;gap:24px}
+.ab-hs-bar{flex:1;height:1px;background:#D8D4CC;position:relative}
+.ab-hs-bar i{position:absolute;inset:0;background:#141413;transform-origin:left;transform:scaleX(var(--hs-p, 0))}
+@media (max-width:900px){.ab-hs-intro{width:78vw}.ab-hc{width:80vw}.ab-hs-track{gap:20px;padding:0 20px}.ab-hs-foot{left:20px;right:20px;bottom:24px}.ab-hc h3{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.ab-hs{height:auto!important}.ab-hs-pin{position:static;height:auto;padding:120px 0}.ab-hs-track{transform:none!important;overflow-x:auto;scroll-snap-type:x mandatory}.ab-hc,.ab-hs-intro{scroll-snap-align:start}.ab-hs-foot{display:none}}
+
 .ab-dm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
 .ab-dw{display:inline-block;transform:translateY(-105%);transition:transform .9s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i) * 70ms)}
 .ab-drop.in .ab-dw{transform:none}
@@ -269,17 +283,38 @@ class C_V01_Index extends DCLogic {
       reveal.forEach((el) => this.abIO.observe(el));
     }
     this.abEls = Array.from(document.querySelectorAll('[data-p]'));
+    this.abHs = Array.from(root.querySelectorAll('[data-hs]'));
+    this.abHsSize();
 
     if (!this.abFn) {
       this.abFn = () => { if (!this.abRaf) this.abRaf = requestAnimationFrame(() => this.abRun()); };
       window.addEventListener('scroll', this.abFn, { passive: true });
-      window.addEventListener('resize', this.abFn);
+      window.addEventListener('resize', () => { this.abHsSize(); this.abFn(); });
     }
     this.abRun();
+  }
+  abHsSize() {
+    // The section is as tall as the sideways distance, so scrolling down 1px moves the cards 1px left.
+    (this.abHs || []).forEach((sec) => {
+      const tr = sec.querySelector('.ab-hs-track'); if (!tr) return;
+      const dist = Math.max(0, tr.scrollWidth - window.innerWidth);
+      sec.dataset.dist = dist;
+      sec.style.setProperty('--hs-h', (dist + window.innerHeight) + 'px');
+    });
   }
   abRun() {
     this.abRaf = 0;
     const vh = window.innerHeight, still = this.reduced();
+    (this.abHs || []).forEach((sec) => {
+      if (still) return;
+      const dist = +sec.dataset.dist || 0; const r = sec.getBoundingClientRect();
+      const p = dist ? Math.max(0, Math.min(1, -r.top / dist)) : 0;
+      sec.style.setProperty('--hs-x', (-p * dist).toFixed(1) + 'px');
+      sec.style.setProperty('--hs-p', p.toFixed(4));
+      const n = +getComputedStyle(sec).getPropertyValue('--n') || 1;
+      const c = sec.querySelector('.ab-hs-count'); const i = Math.min(n, Math.floor(p * n) + 1);
+      if (c && c.dataset.i != i) { c.dataset.i = i; c.textContent = String(i).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'); }
+    });
     (this.abEls || []).forEach((el, n) => {
       const r = el.getBoundingClientRect(); const m = el.dataset.p; let p;
       if (m === 'panel' || m === 'gal') {
@@ -647,37 +682,62 @@ ${(v.isAbout) ? html`
 <div class="ab-svc ab-r" style="--d: 0ms"><p class="ab-lab" style="">01</p><h3>Brand identity</h3><p>Names, logos, type and colour that make a young business look established from day one.</p><p class="ab-lab" style="text-align: right">e.g. Harvey Nash E&P</p></div><div class="ab-svc ab-r" style="--d: 90ms"><p class="ab-lab" style="">02</p><h3>Websites & stores</h3><p>Marketing sites and online stores with naira checkout, built to sell, not just to look good.</p><p class="ab-lab" style="text-align: right">e.g. Azalea</p></div><div class="ab-svc ab-r" style="--d: 180ms"><p class="ab-lab" style="">03</p><h3>Product & app design</h3><p>Flows and screens for web and mobile apps, tested in working prototypes before anything ships.</p><p class="ab-lab" style="text-align: right">e.g. Jumpa</p></div><div class="ab-svc ab-r" style="--d: 270ms"><p class="ab-lab" style="">04</p><h3>Frontend build</h3><p>I write the code myself: Next.js, Supabase and Paystack, deployed on Vercel and handed over to you.</p><p class="ab-lab" style="text-align: right">e.g. Xentrahub</p></div><div style="border-top: 1px solid rgba(244,242,238,.16)"></div>
 </div>
 </section>
-<section style="padding: 160px 0 120px">
-<div class="ab-two" style="display: grid; grid-template-columns: 240px minmax(0, 1fr) auto; gap: 40px; align-items: end; margin-bottom: 56px"><p class="ab-lab" style="">Results</p><h2 class="ab-drop" style="margin: 0; font-size: clamp(40px, 5.4vw, 84px); font-weight: 400; letter-spacing: -.045em; line-height: .96" aria-label="Work that had a job to do."><span aria-hidden="true"><span class="ab-dm"><span class="ab-dw" style="--i: 0">Work</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 1">that</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 2">had</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 3">a</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 4">job</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 5">to</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 6">do.</span></span> </span></h2><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.goWork} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>All projects</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
-<div style="padding-bottom: 8vh"><article class="ab-case" data-p="cover" style="--k: 0">
-<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
-<div><p class="ab-lab" style="">01 · Azalea · Retail · 2026</p><h3 style="margin: 20px 0 0; font-size: clamp(32px, 3.6vw, 56px); font-weight: 400; letter-spacing: -.04em; line-height: 1">A home-goods brand, selling from its own store.</h3></div>
-<div><div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>A home-goods brand in Ile-Ife wanted to sell from a store of its own.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>Custom store on Next.js and Supabase, with Paystack checkout in naira.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT: a real number or outcome from the client]</span></div>
-<div style="margin-top: 24px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.azalea} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div></div>
+<section class="ab-bleed ab-hs" data-hs="1" style="--n: 7">
+<div class="ab-hs-pin">
+<div class="ab-hs-track">
+<div class="ab-hs-intro">
+<p class="ab-lab" style="">Results</p>
+<h2 class="ab-drop" style="margin: 28px 0 28px; font-size: clamp(38px, 4.6vw, 72px); font-weight: 400; letter-spacing: -.045em; line-height: .96" aria-label="Work that had a job to do."><span aria-hidden="true"><span class="ab-dm"><span class="ab-dw" style="--i: 0">Work</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 1">that</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 2">had</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 3">a</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 4">job</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 5">to</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 6">do.</span></span> </span></h2>
+<p style="margin: 0 0 32px; max-width: 380px; font-size: 17px; line-height: 1.5; color: #4A4740">7 case studies. Keep scrolling and they slide past; scroll up and they slide back.</p>
+<button class="bb bb-light ab-btn ab-btn-light" onClick=${v.goWork} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>All projects</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
 </div>
+<article class="ab-hc">
 <img src="/img/azalea-cover.jpg" alt="Azalea project cover" loading="lazy" />
-</article><article class="ab-case" data-p="cover" style="--k: 1">
-<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
-<div><p class="ab-lab" style="">02 · Harvey Nash E&P · Energy · 2026</p><h3 style="margin: 20px 0 0; font-size: clamp(32px, 3.6vw, 56px); font-weight: 400; letter-spacing: -.04em; line-height: 1">A brand as solid as the pipelines.</h3></div>
-<div><div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>A Lagos pipeline contractor needed to look as serious as the work it does.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>New identity, then a website designed and built to match it.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT: a real number or outcome from the client]</span></div>
-<div style="margin-top: 24px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.harvey} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div></div>
-</div>
+<div style="display: flex; justify-content: space-between; gap: 16px; margin-top: 20px"><p class="ab-lab" style="">01 · Azalea</p><p class="ab-lab" style="">Retail · 2026</p></div>
+<h3 style="margin: 14px 0 20px; font-size: clamp(26px, 2.4vw, 38px); font-weight: 400; letter-spacing: -.035em; line-height: 1.02">A home-goods brand, selling from its own store.</h3>
+<div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>A home-goods brand in Ile-Ife wanted to sell from a store of its own.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>Custom store on Next.js and Supabase, with Paystack checkout in naira.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT]</span></div>
+<div style="margin-top: 20px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.azalea} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+</article><article class="ab-hc">
 <img src="/img/harvey-cover.jpg" alt="Harvey Nash E&P project cover" loading="lazy" />
-</article><article class="ab-case" data-p="cover" style="--k: 2">
-<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
-<div><p class="ab-lab" style="">03 · Jumpa · Fintech · 2026</p><h3 style="margin: 20px 0 0; font-size: clamp(32px, 3.6vw, 56px); font-weight: 400; letter-spacing: -.04em; line-height: 1">Sending money, as easy as a chat.</h3></div>
-<div><div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>Sending money home should feel as easy as sending a text.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>A chat-first app for sending, swapping, saving and spending, across nine products.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT: a real number or outcome from the client]</span></div>
-<div style="margin-top: 24px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.jumpa} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div></div>
-</div>
+<div style="display: flex; justify-content: space-between; gap: 16px; margin-top: 20px"><p class="ab-lab" style="">02 · Harvey Nash E&P</p><p class="ab-lab" style="">Energy · 2026</p></div>
+<h3 style="margin: 14px 0 20px; font-size: clamp(26px, 2.4vw, 38px); font-weight: 400; letter-spacing: -.035em; line-height: 1.02">A brand as solid as the pipelines.</h3>
+<div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>A Lagos pipeline contractor needed to look as serious as the work it does.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>New identity, then a website designed and built to match it.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT]</span></div>
+<div style="margin-top: 20px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.harvey} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+</article><article class="ab-hc">
 <img src="/img/jumpa-cover.jpg" alt="Jumpa project cover" loading="lazy" />
-</article><article class="ab-case" data-p="cover" style="--k: 3">
-<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
-<div><p class="ab-lab" style="">04 · Swaae Autos · Automotive · 2026</p><h3 style="margin: 20px 0 0; font-size: clamp(32px, 3.6vw, 56px); font-weight: 400; letter-spacing: -.04em; line-height: 1">Reserve the car before it lands.</h3></div>
-<div><div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>Buyers wanted to lock in imported cars before they arrived.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>A catalogue and pre-order flow that secures each car with a deposit.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT: a real number or outcome from the client]</span></div>
-<div style="margin-top: 24px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.swaae} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div></div>
-</div>
+<div style="display: flex; justify-content: space-between; gap: 16px; margin-top: 20px"><p class="ab-lab" style="">03 · Jumpa</p><p class="ab-lab" style="">Fintech · 2026</p></div>
+<h3 style="margin: 14px 0 20px; font-size: clamp(26px, 2.4vw, 38px); font-weight: 400; letter-spacing: -.035em; line-height: 1.02">Sending money, as easy as a chat.</h3>
+<div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>Sending money home should feel as easy as sending a text.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>A chat-first app for sending, swapping, saving and spending, across nine products.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT]</span></div>
+<div style="margin-top: 20px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.jumpa} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+</article><article class="ab-hc">
 <img src="/img/swaae-cover.jpg" alt="Swaae Autos project cover" loading="lazy" />
-</article></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; margin-top: 20px"><p class="ab-lab" style="">04 · Swaae Autos</p><p class="ab-lab" style="">Automotive · 2026</p></div>
+<h3 style="margin: 14px 0 20px; font-size: clamp(26px, 2.4vw, 38px); font-weight: 400; letter-spacing: -.035em; line-height: 1.02">Reserve the car before it lands.</h3>
+<div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>Buyers wanted to lock in imported cars before they arrived.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>A catalogue and pre-order flow that secures each car with a deposit.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT]</span></div>
+<div style="margin-top: 20px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.swaae} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+</article><article class="ab-hc">
+<img src="/img/xentrahub-cover.jpg" alt="Xentrahub project cover" loading="lazy" />
+<div style="display: flex; justify-content: space-between; gap: 16px; margin-top: 20px"><p class="ab-lab" style="">05 · Xentrahub</p><p class="ab-lab" style="">Marketplace · 2026</p></div>
+<h3 style="margin: 14px 0 20px; font-size: clamp(26px, 2.4vw, 38px); font-weight: 400; letter-spacing: -.035em; line-height: 1.02">Brighter store. Sellers built in.</h3>
+<div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>An eSIM and gift-card marketplace had outgrown its old dark store.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>A brighter storefront with Merchant and Child Panels for resellers.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT]</span></div>
+<div style="margin-top: 20px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.xentrahub} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+</article><article class="ab-hc">
+<img src="/img/onera-cover.jpg" alt="Onera Portal project cover" loading="lazy" />
+<div style="display: flex; justify-content: space-between; gap: 16px; margin-top: 20px"><p class="ab-lab" style="">06 · Onera Portal</p><p class="ab-lab" style="">SaaS · 2026</p></div>
+<h3 style="margin: 14px 0 20px; font-size: clamp(26px, 2.4vw, 38px); font-weight: 400; letter-spacing: -.035em; line-height: 1.02">Contracts, invoices and clients. One login.</h3>
+<div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>Studios juggle contracts, invoices and client chats across too many apps.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>One client portal and back office, designed and built as a working prototype.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT]</span></div>
+<div style="margin-top: 20px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.onera} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+</article><article class="ab-hc">
+<img src="/img/gatepass-cover.jpg" alt="Gatepass project cover" loading="lazy" />
+<div style="display: flex; justify-content: space-between; gap: 16px; margin-top: 20px"><p class="ab-lab" style="">07 · Gatepass</p><p class="ab-lab" style="">Events · 2026</p></div>
+<h3 style="margin: 14px 0 20px; font-size: clamp(26px, 2.4vw, 38px); font-weight: 400; letter-spacing: -.035em; line-height: 1.02">Event to QR ticket in seconds.</h3>
+<div class="ab-gbr"><p class="ab-lab" style="">Goal</p><span>My own product: getting into an event should take one payment and one QR code.</span></div><div class="ab-gbr"><p class="ab-lab" style="">Built</p><span>Event pages, naira checkout and QR tickets, designed and built end to end.</span></div><div class="ab-gbr" style="border-bottom: 1px solid #D8D4CC"><p class="ab-lab" style="">Result</p><span style="color: #9A958B">[RESULT]</span></div>
+<div style="margin-top: 20px"><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abGo.gatepass} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Read the case study</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+</article>
+<div class="ab-hs-end"></div>
+</div>
+<div class="ab-hs-foot"><span class="ab-lab ab-hs-count">01 / 07</span><span class="ab-hs-bar"><i></i></span></div>
+</div>
 </section>
 <section style="padding: 40px 0 180px">
 <div class="ab-two" style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; margin-bottom: 72px"><p class="ab-lab" style="">Process</p><h2 class="ab-drop" style="margin: 0; font-size: clamp(40px, 5.4vw, 84px); font-weight: 400; letter-spacing: -.045em; line-height: .96" aria-label="Five steps, no handoffs."><span aria-hidden="true"><span class="ab-dm"><span class="ab-dw" style="--i: 0">Five</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 1">steps,</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 2">no</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 3">handoffs.</span></span> </span></h2></div>
