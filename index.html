@@ -357,6 +357,25 @@ html.vt-next::view-transition-new(root){animation:vtUnder .9s cubic-bezier(.22,1
 .ab-quotes{grid-template-columns:1fr!important}
 .ab-cta-row{flex-direction:column;align-items:flex-start!important;gap:28px}
 }
+
+/* The sky is the site's main visual: a full-bleed band behind the top of Work, About and Contact,
+   with the half court on the right, fading into paper where the content starts. */
+.ix-wrap.sky{position:relative;isolation:isolate}
+.sky-band{display:none;position:absolute;z-index:-1;top:0;left:50%;width:100vw;transform:translateX(-50%);height:var(--sky-h,640px);overflow:hidden;pointer-events:none;
+  background:linear-gradient(180deg,#0045FC 0%,#0061FD 24%,#0F82FF 44%,#4BA4FE 58%,#9FD4FE 70%,#D6D6E2 80%,#FFC1C2 88%,#F4F2EE 100%)}
+.ix-wrap.sky>.sky-band{display:block}
+.sky-band .ab-court-tex{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.sky-court{position:absolute;right:40px;top:88px;height:calc(var(--sky-h,640px) * .62);width:min(42%, 700px);overflow:visible}
+.sky-court path,.sky-court circle{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:none!important;stroke-dashoffset:0!important}
+.sky-court .ab-court-dash{opacity:.34}
+.sky-court .ab-court-dash{stroke-dasharray:5 7!important}
+.ix-wrap.sky-home{--sky-h:600px}.ix-wrap.sky-about{--sky-h:760px}.ix-wrap.sky-contact{--sky-h:600px}
+.ix-wrap.sky>header,.ix-wrap.sky>header .ix-link{color:#fff}
+.ix-wrap.sky>header .mn-btn{color:#fff}
+.ix-wrap.sky .ix-hero h1,.ix-wrap.sky .ab-hero h1,.ix-wrap.sky .ct-head h1{color:#fff}
+.ix-wrap.sky .ct-head{border-bottom-color:transparent!important}
+.ix-wrap.sky .ab-badge svg{fill:#fff}
+@media (max-width:900px){.sky-court{display:none}.ix-wrap.sky-home,.ix-wrap.sky-contact{--sky-h:520px}.ix-wrap.sky-about{--sky-h:640px}}
 </style>
 </head>
 <body>
@@ -681,7 +700,7 @@ class C_V01_Index extends DCLogic {
       pvEnter: (e) => { this.pill(e); this.setState({ pvHov: true }); },
       pvLeave: () => this.setState({ pvHov: false }),
       pvMove: (e) => this.pill(e),
-      pvOpen: () => { this.setState({ pvHov: false, flOn: false }); this.openPage(this.state.hover || 0); }, isIndex: !isDetail && !isContact && !isAbout, isAbout,
+      pvOpen: () => { this.setState({ pvHov: false, flOn: false }); this.openPage(this.state.hover || 0); }, isIndex: !isDetail && !isContact && !isAbout, isAbout, skyCls: isDetail ? '' : ('sky ' + (isAbout ? 'sky-about' : isContact ? 'sky-contact' : 'sky-home')),
       nav: { work: (!isContact && !isDetail) ? 'cur' : '', contact: isContact ? 'cur' : '', contactCur: isContact ? 'page' : 'false' },
       ct: { anim: s.vt ? 'no-anim' : ((s.nav || 0) % 2 ? 'rv-b' : 'rv-a'), count: String(P.length) },
       cf: { name: s.cName, msg: s.cMsg, note: s.cErr ? 'Add a line about the project first.' : 'Opens WhatsApp with your message ready to send.', noteColor: s.cErr ? '#A23B2A' : '#6B675F' },
@@ -724,7 +743,13 @@ class C_V01_Index extends DCLogic {
   }
 }
 C_V01_Index.view = (v) => html`<div style="background: #F4F2EE; color: #141413; font-family: Geist, system-ui, sans-serif; min-height: 100vh">
-<div class="ix-wrap" style="max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px">
+<div class="ix-wrap ${v.skyCls}" style="max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px"><div class="sky-band" aria-hidden="true"><div class="ab-court-tex"></div><svg class="sky-court" viewBox="0 0 470 500" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g class="ab-court-l"><path pathLength="1" d="M0,0 H470 V500 H0 Z"/><path pathLength="1" d="M0,190 A60,60 0 0,1 0,310"/><path pathLength="1" d="M0,230 A20,20 0 0,1 0,270"/><g transform="translate(470,0) scale(-1,1)"><path pathLength="1" d="M0,170 H190 V330 H0"/>
+<path pathLength="1" d="M190,190 A60,60 0 0,1 190,310"/>
+<path pathLength="1" d="M0,30 H140 A237.5,237.5 0 0,1 140,470 H0"/>
+<path pathLength="1" d="M52.5,210 A40,40 0 0,1 52.5,290"/>
+<path pathLength="1" d="M40,220 V280 M40,250 H45"/>
+<circle pathLength="1" cx="52.5" cy="250" r="7.5"/>
+<path pathLength="1" d="M70,170 V160 M100,170 V160 M130,170 V160 M70,330 V340 M100,330 V340 M130,330 V340"/></g></g><g transform="translate(470,0) scale(-1,1)"><path class="ab-court-dash" d="M190,190 A60,60 0 0,0 190,310"/></g></svg></div>
 <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 14px">
 <button class="ix-link" onClick=${v.goWork} style="font-weight: 600">Theonlybolu</button>
 <button class="mn-btn" onClick=${v.menuOpen} aria-expanded=${v.mn.exp} aria-controls="site-menu">Menu</button>
