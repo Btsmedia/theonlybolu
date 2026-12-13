@@ -187,6 +187,20 @@ html.vt-next::view-transition-new(root){animation:vtUnder .9s cubic-bezier(.22,1
 @media (prefers-reduced-motion:reduce){.blob,.bb-blob{animation:none!important;transition:none!important}.ix-name,.ix-row,.pv-layer{transition:none!important}.mask>span,.fade{animation:none!important}}
 
 
+.ab-dark.ab-sky{position:relative;overflow:hidden}
+.ab-sky>.ab-in{position:relative;z-index:1}
+/* Half court seen from above: baseline and rim at the top of the section, lines only. */
+.ab-court{position:absolute;left:50%;top:0;width:min(1200px, 100%);height:100%;transform:translateX(-50%);pointer-events:none;overflow:visible}
+.ab-court path,.ab-court circle{fill:none;stroke:#fff;stroke-width:.8;stroke-linecap:round}
+.ab-court-l{opacity:.34}
+.ab-court-l path,.ab-court-l circle{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s cubic-bezier(.65,0,.35,1) .2s}
+.ab-court.in .ab-court-l path,.ab-court.in .ab-court-l circle{stroke-dashoffset:0}
+.ab-court-dash{stroke-dasharray:3 4!important;opacity:0;transition:opacity 1s ease 1.6s}
+.ab-court.in .ab-court-dash{opacity:.34}
+/* Sport-tile texture from the court photo, kept to 5%. */
+.ab-court-tex{position:absolute;inset:0;pointer-events:none;opacity:.05;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px),radial-gradient(#000 .6px,transparent .7px);background-size:14px 14px,14px 14px,3px 3px}
+@media (prefers-reduced-motion:reduce){.ab-court-l path,.ab-court-l circle{stroke-dashoffset:0!important;transition:none!important}.ab-court-dash{opacity:.34!important;transition:none!important}}
+
 /* Sky gradient from the basketball reference: deep blue up top, fading through pale blue into blush pink. */
 .ab-dark.ab-sky{background:linear-gradient(180deg,#0045FC 0%,#0061FD 34%,#0F82FF 54%,#4BA4FE 66%,#9FD4FE 78%,#D6D6E2 88%,#FFC1C2 100%);color:#fff}
 .ab-sky .ab-lab{color:rgba(255,255,255,.75)}
@@ -867,7 +881,17 @@ ${(v.isAbout) ? html`
 <div class="ab-quotes" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px"><div class="ab-r" style="--d: 0ms; padding-top: 20px; border-top: 1px solid #D8D4CC"><p class="ab-lab" style="">01</p><h3 style="margin: 28px 0 10px; font-size: 26px; font-weight: 400; letter-spacing: -.03em">I hear the brief behind the brief.</h3><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A4740">What you meant is usually more useful than what you said.</p></div><div class="ab-r" style="--d: 120ms; padding-top: 20px; border-top: 1px solid #D8D4CC"><p class="ab-lab" style="">02</p><h3 style="margin: 28px 0 10px; font-size: 26px; font-weight: 400; letter-spacing: -.03em">Built to scale, not to screenshot.</h3><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A4740">Still holds up when you add ten pages and three new people.</p></div><div class="ab-r" style="--d: 240ms; padding-top: 20px; border-top: 1px solid #D8D4CC"><p class="ab-lab" style="">03</p><h3 style="margin: 28px 0 10px; font-size: 26px; font-weight: 400; letter-spacing: -.03em">One point of contact.</h3><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A4740">Me, from the first call to launch.</p></div></div></div>
 </div>
 </section>
-<section class="ab-bleed ab-dark ab-sky" data-p="enter" style="margin-bottom: 0">
+<section class="ab-bleed ab-dark ab-sky" data-p="enter" style="margin-bottom: 0"><div class="ab-court-tex" aria-hidden="true"></div><svg class="ab-court ab-sk" viewBox="0 0 500 470" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="ab-court-l">
+<path pathLength="1" d="M0,0 H500"/><path pathLength="1" d="M0,0 V470 M500,0 V470"/><path pathLength="1" d="M0,470 H500"/>
+<path pathLength="1" d="M190,470 A60,60 0 0,1 310,470"/>
+<path pathLength="1" d="M170,0 V190 H330 V0"/>
+<path pathLength="1" d="M190,190 A60,60 0 0,0 310,190"/>
+<path pathLength="1" d="M30,0 V140 A237.5,237.5 0 0,0 470,140 V0"/>
+<path pathLength="1" d="M210,52.5 A40,40 0 0,0 290,52.5"/>
+<path pathLength="1" d="M220,40 H280 M250,40 V45"/>
+<circle pathLength="1" cx="250" cy="52.5" r="7.5"/>
+<path pathLength="1" d="M170,70 H160 M170,100 H160 M170,130 H160 M330,70 H340 M330,100 H340 M330,130 H340"/>
+</g><path class="ab-court-dash" d="M190,190 A60,60 0 0,1 310,190"/></svg>
 <div class="ab-in ab-dark-in" style="padding-top: 160px; padding-bottom: 120px">
 <p class="ab-lab" style="">Next step</p>
 <h2 class="ab-big ab-drop" style="margin-top: 32px" aria-label="Let's build something."><span aria-hidden="true"><span class="ab-dm"><span class="ab-dw" style="--i: 0">Let's</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 1">build</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 2">something.</span></span> </span></h2>
