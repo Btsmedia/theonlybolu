@@ -188,7 +188,7 @@ html.vt-next::view-transition-new(root){animation:vtUnder .9s cubic-bezier(.22,1
 
 
 /* Desktop: the whole court, landscape, rims at both ends. Phones keep the half court. */
-.ab-court-full{display:none;position:absolute;left:40px;right:40px;top:48px;bottom:48px;width:calc(100% - 80px);height:calc(100% - 96px);pointer-events:none;overflow:visible}
+.ab-court-full{display:none;position:absolute;left:auto;right:40px;top:48px;bottom:48px;width:min(42%, 700px);height:calc(100% - 96px);pointer-events:none;overflow:visible}
 .ab-court-full path,.ab-court-full circle{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round}
 .ab-court-full .ab-court-l path,.ab-court-full .ab-court-l circle{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s cubic-bezier(.65,0,.35,1) .2s}
 .ab-court-full.in .ab-court-l path,.ab-court-full.in .ab-court-l circle{stroke-dashoffset:0}
@@ -257,17 +257,21 @@ html.vt-next::view-transition-new(root){animation:vtUnder .9s cubic-bezier(.22,1
 .ab-badge-ball svg{animation:abBounce 1.6s cubic-bezier(.5,0,.5,1) infinite}
 @keyframes abSpin{to{transform:rotate(360deg)}}
 @keyframes abBounce{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px) scale(1.04,.94)}}
-.ab-hoop{position:absolute;right:calc(100% + 32px);bottom:-6px;width:80px;height:60px}
-.ab-hoop>svg{width:100%;height:100%}
-.ab-hoop .ab-hand{position:absolute;right:0;top:-34px;transform:rotate(-6deg)}
-.ab-ball{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;opacity:0}
-.ab-ball svg{width:100%;height:100%}
-.ab-shoot:hover .ab-ball{animation:abShotX .9s linear forwards}
-.ab-shoot:hover .ab-ball svg{animation:abShotY .9s cubic-bezier(.3,0,.7,1) forwards}
-@keyframes abShotX{0%{opacity:1;transform:translateX(150px)}85%{opacity:1;transform:translateX(0)}100%{opacity:1;transform:translateX(0)}}
-@keyframes abShotY{0%{transform:translateY(40px) rotate(0)}45%{transform:translateY(-70px) rotate(200deg)}85%{transform:translateY(-4px) rotate(330deg)}100%{transform:translateY(24px) rotate(360deg)}}
+.ab-hoop{position:absolute;right:calc(100% + 28px);bottom:-10px;width:80px;height:72px;opacity:0;transform:translateX(14px) scale(.85);transform-origin:right bottom;transition:opacity .35s ease,transform .5s cubic-bezier(.34,1.4,.64,1);pointer-events:none}
+.ab-shoot:hover .ab-hoop,.ab-shoot:focus-within .ab-hoop,.ab-shoot.shot .ab-hoop{opacity:1;transform:none}
+.ab-hoop>svg{width:100%;height:100%;overflow:visible}
+.ab-net{transform-origin:40px 14px}
+.ab-hoop .ab-hand{position:absolute;right:-6px;top:-30px;transform:rotate(-6deg)}
+.ab-ball{position:absolute;left:29px;top:3px;width:22px;height:22px;opacity:0}
+.ab-ball svg{width:100%;height:100%;display:block}
+.ab-shoot.shot .ab-ball{animation:abShotX .8s linear forwards}
+.ab-shoot.shot .ab-ball svg{animation:abShotY .8s cubic-bezier(.33,0,.67,1) forwards}
+.ab-shoot.shot .ab-net{animation:abSwish .5s ease-out .5s}
+@keyframes abShotX{0%{opacity:1;transform:translateX(150px)}62%{transform:translateX(0)}100%{opacity:1;transform:translateX(0)}}
+@keyframes abShotY{0%{transform:translateY(40px) rotate(0)}38%{transform:translateY(-64px) rotate(160deg)}62%{transform:translateY(0) rotate(260deg)}100%{transform:translateY(62px) rotate(330deg);opacity:.2}}
+@keyframes abSwish{0%{transform:scaleY(1)}40%{transform:scaleY(1.22) scaleX(.92)}100%{transform:scaleY(1)}}
 @media (max-width:900px){.ab-note,.ab-hoop{display:none}.ab-badge{width:88px;height:88px;margin:0 0 8px}}
-@media (prefers-reduced-motion:reduce){.ab-sk-svg path{stroke-dashoffset:0!important;transition:none!important}.ab-note{opacity:1!important;transition:none!important}.ab-badge svg,.ab-badge-ball svg{animation:none!important}.ab-shoot:hover .ab-ball,.ab-shoot:hover .ab-ball svg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.ab-sk-svg path{stroke-dashoffset:0!important;transition:none!important}.ab-note{opacity:1!important;transition:none!important}.ab-badge svg,.ab-badge-ball svg{animation:none!important}.ab-shoot.shot .ab-ball,.ab-shoot.shot .ab-ball svg,.ab-shoot.shot .ab-net{animation:none!important}}
 
 .ab-hs{position:relative;height:var(--hs-h, 300vh)}
 .ab-hs-pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
@@ -686,6 +690,8 @@ class C_V01_Index extends DCLogic {
       goContact: () => this.morph({ about: false, contact: true, page: null, nav: (this.state.nav || 0) + 1, blobs: {} }, () => window.scrollTo(0, 0)),
       goWork: () => this.morph({ about: false, contact: false, page: null, blobs: {} }, () => { const w = document.getElementById('work'); if (w) w.scrollIntoView({ block: 'start' }); }),
       goAbout: () => this.curtain('', { num: 'About', name: 'Hi, I\u0027m Bolu.', img: 'display: none;' }, { about: true, contact: false, page: null, nav: (this.state.nav || 0) + 1, blobs: {} }, () => window.scrollTo(0, 0)),
+      abShoot: (e) => { const w = e && e.currentTarget && e.currentTarget.closest('.ab-shoot'); if (!w || this.reduced()) return; w.classList.remove('shot'); void w.offsetWidth; w.classList.add('shot'); clearTimeout(this.shotT); this.shotT = setTimeout(() => w.classList.remove('shot'), 1100); },
+      abShootContact: (e) => { const go = () => this.morph({ about: false, contact: true, page: null, nav: (this.state.nav || 0) + 1, blobs: {} }, () => window.scrollTo(0, 0)); const w = e && e.currentTarget && e.currentTarget.closest('.ab-shoot'); if (!w || this.reduced()) { go(); return; } w.classList.remove('shot'); void w.offsetWidth; w.classList.add('shot'); clearTimeout(this.shotT); this.shotT = setTimeout(() => { w.classList.remove('shot'); go(); }, 820); },
       abGo: Object.fromEntries(['azalea', 'harvey', 'jumpa', 'swaae'].map((k) => [k, () => this.openPage(P.findIndex((p) => p.name.toLowerCase().startsWith(k)))])),
       bbEnter: (e) => {
         const el = e.currentTarget; const r = el.getBoundingClientRect();
@@ -908,19 +914,13 @@ ${(v.isAbout) ? html`
 <div class="ab-quotes" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px"><div class="ab-r" style="--d: 0ms; padding-top: 20px; border-top: 1px solid #D8D4CC"><p class="ab-lab" style="">01</p><h3 style="margin: 28px 0 10px; font-size: 26px; font-weight: 400; letter-spacing: -.03em">I hear the brief behind the brief.</h3><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A4740">What you meant is usually more useful than what you said.</p></div><div class="ab-r" style="--d: 120ms; padding-top: 20px; border-top: 1px solid #D8D4CC"><p class="ab-lab" style="">02</p><h3 style="margin: 28px 0 10px; font-size: 26px; font-weight: 400; letter-spacing: -.03em">Built to scale, not to screenshot.</h3><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A4740">Still holds up when you add ten pages and three new people.</p></div><div class="ab-r" style="--d: 240ms; padding-top: 20px; border-top: 1px solid #D8D4CC"><p class="ab-lab" style="">03</p><h3 style="margin: 28px 0 10px; font-size: 26px; font-weight: 400; letter-spacing: -.03em">One point of contact.</h3><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A4740">Me, from the first call to launch.</p></div></div></div>
 </div>
 </section>
-<section class="ab-bleed ab-dark ab-sky" data-p="enter" style="margin-bottom: 0"><div class="ab-court-tex" aria-hidden="true"></div><svg class="ab-court-full ab-sk" viewBox="0 0 940 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="ab-court-l"><path pathLength="1" d="M0,0 H940 V500 H0 Z"/><path pathLength="1" d="M470,0 V500"/><circle pathLength="1" cx="470" cy="250" r="60"/><circle pathLength="1" cx="470" cy="250" r="20"/><path pathLength="1" d="M0,170 H190 V330 H0"/>
+<section class="ab-bleed ab-dark ab-sky" data-p="enter" style="margin-bottom: 0"><div class="ab-court-tex" aria-hidden="true"></div><svg class="ab-court-full ab-sk" viewBox="0 0 470 500" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g class="ab-court-l"><path pathLength="1" d="M0,0 H470 V500 H0 Z"/><path pathLength="1" d="M0,190 A60,60 0 0,1 0,310"/><path pathLength="1" d="M0,230 A20,20 0 0,1 0,270"/><g transform="translate(470,0) scale(-1,1)"><path pathLength="1" d="M0,170 H190 V330 H0"/>
 <path pathLength="1" d="M190,190 A60,60 0 0,1 190,310"/>
 <path pathLength="1" d="M0,30 H140 A237.5,237.5 0 0,1 140,470 H0"/>
 <path pathLength="1" d="M52.5,210 A40,40 0 0,1 52.5,290"/>
 <path pathLength="1" d="M40,220 V280 M40,250 H45"/>
 <circle pathLength="1" cx="52.5" cy="250" r="7.5"/>
-<path pathLength="1" d="M70,170 V160 M100,170 V160 M130,170 V160 M70,330 V340 M100,330 V340 M130,330 V340"/><g transform="translate(940,0) scale(-1,1)"><path pathLength="1" d="M0,170 H190 V330 H0"/>
-<path pathLength="1" d="M190,190 A60,60 0 0,1 190,310"/>
-<path pathLength="1" d="M0,30 H140 A237.5,237.5 0 0,1 140,470 H0"/>
-<path pathLength="1" d="M52.5,210 A40,40 0 0,1 52.5,290"/>
-<path pathLength="1" d="M40,220 V280 M40,250 H45"/>
-<circle pathLength="1" cx="52.5" cy="250" r="7.5"/>
-<path pathLength="1" d="M70,170 V160 M100,170 V160 M130,170 V160 M70,330 V340 M100,330 V340 M130,330 V340"/></g></g><path class="ab-court-dash" d="M190,190 A60,60 0 0,0 190,310"/><g transform="translate(940,0) scale(-1,1)"><path class="ab-court-dash" d="M190,190 A60,60 0 0,0 190,310"/></g></svg><svg class="ab-court ab-sk" viewBox="0 0 500 470" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="ab-court-l">
+<path pathLength="1" d="M70,170 V160 M100,170 V160 M130,170 V160 M70,330 V340 M100,330 V340 M130,330 V340"/></g></g><g transform="translate(470,0) scale(-1,1)"><path class="ab-court-dash" d="M190,190 A60,60 0 0,0 190,310"/></g></svg><svg class="ab-court ab-sk" viewBox="0 0 500 470" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="ab-court-l">
 <path pathLength="1" d="M0,0 H500"/><path pathLength="1" d="M0,0 V470 M500,0 V470"/><path pathLength="1" d="M0,470 H500"/>
 <path pathLength="1" d="M190,470 A60,60 0 0,1 310,470"/>
 <path pathLength="1" d="M170,0 V190 H330 V0"/>
@@ -936,7 +936,7 @@ ${(v.isAbout) ? html`
 <h2 class="ab-big ab-drop" style="margin-top: 32px" aria-label="Let's build something."><span aria-hidden="true"><span class="ab-dm"><span class="ab-dw" style="--i: 0">Let's</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 1">build</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 2">something.</span></span> </span></h2>
 <div class="ab-cta-row ab-r" style="--d: 150ms; display: flex; justify-content: space-between; align-items: end; margin-top: 64px">
 <p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.5; color: #141413">Got something you want done properly? Send a message. I reply fastest on WhatsApp.</p>
-<div class="ab-shoot" style="display: flex; flex-wrap: wrap; gap: 10px; position: relative"><span class="ab-hoop" aria-hidden="true"><svg viewBox="0 0 80 60"><rect x="8" y="2" width="64" height="36" rx="3" fill="none" stroke="#141413" stroke-width="2"/><rect x="28" y="16" width="24" height="16" fill="none" stroke="#141413" stroke-width="2"/><path d="M24,38 H56 L52,58 H28 Z" fill="none" stroke="#FF5A1F" stroke-width="2"/></svg><span class="ab-ball"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#FF5A1F" stroke="#141413" stroke-width="2"/><path d="M2,20 H38 M20,2 V38 M7,7 C15,15 15,25 7,33 M33,7 C25,15 25,25 33,33" fill="none" stroke="#141413" stroke-width="2"/></svg></span><span class="ab-hand" style="color: #FF5A1F">shoot your shot</span></span><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.goContact} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Start a project</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button><a class="bb bb-dark ab-btn" href="https://wa.me/2347067902071" target="_blank" rel="noopener" onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave} style="box-shadow: inset 0 0 0 1px #141413; background: transparent; color: #141413; text-decoration: none"><span aria-hidden="true" class="bb-blob"></span><span>WhatsApp me</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div>
+<div class="ab-shoot" style="display: flex; flex-wrap: wrap; gap: 10px; position: relative"><span class="ab-hoop" aria-hidden="true"><svg viewBox="0 0 80 72"><g class="ab-net" fill="none" stroke="#141413" stroke-width="1.4" stroke-linecap="round"><path d="M14,14 L24,60 M27,17 L31,62 M40,18 V62 M53,17 L49,62 M66,14 L56,60"/><path d="M14,14 L31,40 L49,62 M66,14 L49,40 L31,62 M27,17 L44,44 M53,17 L36,44"/><ellipse cx="40" cy="61" rx="16" ry="3.5"/></g><ellipse cx="40" cy="14" rx="27" ry="6.5" fill="none" stroke="#FF5A1F" stroke-width="3.2"/></svg><span class="ab-ball"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#FF5A1F" stroke="#141413" stroke-width="2"/><path d="M2,20 H38 M20,2 V38 M7,7 C15,15 15,25 7,33 M33,7 C25,15 25,25 33,33" fill="none" stroke="#141413" stroke-width="2"/></svg></span><span class="ab-hand" style="color: #FF5A1F">shoot your shot</span></span><button class="bb bb-light ab-btn ab-btn-light" onClick=${v.abShootContact} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave}><span aria-hidden="true" class="bb-blob"></span><span>Start a project</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button><a class="bb bb-dark ab-btn" href="https://wa.me/2347067902071" target="_blank" rel="noopener" onClick=${v.abShoot} onMouseEnter=${v.bbEnter} onMouseLeave=${v.bbLeave} onFocus=${v.bbEnter} onBlur=${v.bbLeave} style="box-shadow: inset 0 0 0 1px #141413; background: transparent; color: #141413; text-decoration: none"><span aria-hidden="true" class="bb-blob"></span><span>WhatsApp me</span> <svg aria-hidden="true" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div>
 </div>
 </div>
 </section>
