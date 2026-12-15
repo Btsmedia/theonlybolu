@@ -335,15 +335,23 @@ html.vt-next::view-transition-new(root){animation:vtUnder .9s cubic-bezier(.22,1
 .ab-case{position:sticky;top:calc(88px + var(--k) * 18px);background:#F4F2EE;border-top:1px solid #141413;padding:28px 0 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px;transform-origin:center top;transform:scale(calc(1 - var(--p, 0) * .05));filter:brightness(calc(1 - var(--p, 0) * .12))}
 .ab-case img{display:block;width:100%;aspect-ratio:16 / 11;object-fit:cover;border-radius:4px}
 .ab-gbr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid #D8D4CC;font-size:16px;line-height:1.45}
-.ab-steps{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;padding-top:40px}
-.ab-steps:before,.ab-steps:after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#D8D4CC}
-.ab-steps:after{background:#141413;transform-origin:left;transform:scaleX(var(--p, 0))}
-.ab-step{opacity:calc(.28 + .72 * clamp(0, (var(--p, 0) * 5.4 - var(--i)) * 2, 1))}
-.ab-step:before{content:"";position:absolute;top:-6px;width:14px;height:14px;border-radius:50%;background:#F4F2EE;box-shadow:inset 0 0 0 2px #141413}
-.ab-step{position:relative}
+.ab-ph{position:relative;height:320vh}
+.ab-ph-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;padding:72px 0 40px;box-sizing:border-box}
+.ab-ph-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start;margin-bottom:clamp(32px, 6vh, 72px)}
+.ab-ph-intro{margin:44px 0 0;max-width:440px;font-size:17px;line-height:1.55;color:#6B675F}
+.ab-ph-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;min-height:clamp(300px, 44vh, 440px)}
+.ab-ph-col{--f:clamp(0, calc(var(--p, 0) * 4.8 - var(--i)), 1);position:relative;align-self:stretch;display:flex;align-items:flex-end;padding:0 28px 0 32px;padding-bottom:calc((3 - var(--i)) * 0px + var(--i) * clamp(40px, 7vh, 72px))}
+.ab-ph-col:first-child{padding-left:0}
+.ab-ph-col:not(:first-child):before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#D8D4CC 20%,#D8D4CC 80%,transparent);transform-origin:bottom;transform:scaleY(var(--f));opacity:var(--f)}
+.ab-ph-step{opacity:var(--f);transform:translateY(calc((1 - var(--f)) * 38vh));will-change:transform}
+.ab-ph-head{position:relative;display:inline-flex;align-items:flex-start;gap:10px;margin-bottom:18px}
+.ab-ph-head h3{margin:0;font-size:clamp(30px, 3vw, 46px);font-weight:500;letter-spacing:-.045em;line-height:1}
+.ab-ph-pill{margin-top:-14px;padding:5px 10px;border-radius:999px;background:#9FD4FE;color:#0045FC;font-family:'Geist Mono',monospace;font-size:11px;line-height:1}
+.ab-ph-step ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px;line-height:1.4;color:#6B675F}
+.ab-ph-step li:first-child{color:#141413}
 .ab-q{margin:0;font-size:clamp(28px,3.4vw,52px);line-height:1.1;letter-spacing:-.035em}
 .ab-big{margin:0;font-size:clamp(64px,13vw,200px);font-weight:400;letter-spacing:-.06em;line-height:.9}
-@media (prefers-reduced-motion:reduce){.ab-r{opacity:1!important;transform:none!important;transition:none!important}.ab-w,.ab-step{opacity:1!important}.ab-dark{clip-path:none!important}.ab-dark-in,.ab-case,.gx{transform:none!important;filter:none!important;opacity:1!important}.ab-steps:after{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.ab-r{opacity:1!important;transform:none!important;transition:none!important}.ab-w{opacity:1!important}.ab-ph{height:auto!important}.ab-ph-pin{position:static!important;height:auto!important}.ab-ph-step{opacity:1!important;transform:none!important;transition:none!important}.ab-ph-col:before{opacity:1!important;transform:none!important}.ab-dark{clip-path:none!important}.ab-dark-in,.ab-case,.gx{transform:none!important;filter:none!important;opacity:1!important}.ab-steps:after{transform:none!important}}
 @media (max-width:900px){
 .ab-in{padding:0 20px}
 .ab-hero{grid-template-columns:1fr!important;padding:72px 0 48px!important}
@@ -352,10 +360,16 @@ html.vt-next::view-transition-new(root){animation:vtUnder .9s cubic-bezier(.22,1
 .ab-svc{grid-template-columns:40px 1fr!important;gap:12px 16px;padding:28px 0}
 .ab-svc>h3,.ab-svc>p:not(.ab-lab),.ab-svc>.ab-lab:last-child{grid-column:2}.ab-svc>.ab-lab:last-child{text-align:left!important}
 .ab-case{grid-template-columns:1fr;gap:20px;top:72px}
-.ab-steps{grid-template-columns:1fr;gap:28px;padding:0 0 0 32px}
-.ab-steps:before,.ab-steps:after{left:6px;right:auto;top:0;bottom:0;width:2px;height:auto}
-.ab-steps:after{transform-origin:top;transform:scaleY(var(--p, 0))}
-.ab-step:before{top:4px;left:-32px}
+.ab-ph{height:auto;padding:40px 0 120px}.ab-ph-pin{position:static;height:auto;padding:0}
+.ab-ph-top{grid-template-columns:1fr;gap:0;margin-bottom:36px}.ab-ph-intro{margin-top:20px;font-size:16px}
+.ab-ph-grid{grid-template-columns:1fr;min-height:0;gap:0;border-left:1px solid #D8D4CC;margin-left:6px}
+.ab-ph-col,.ab-ph-col:first-child{padding:0 0 32px 24px}.ab-ph-col:last-child{padding-bottom:0}
+.ab-ph-col:not(:first-child):before{display:none}
+.ab-ph-col:after{content:"";position:absolute;left:-6px;top:6px;width:11px;height:11px;border-radius:50%;background:#F4F2EE;box-shadow:inset 0 0 0 2px #141413;transition:background .4s ease}
+.ab-ph-col.in:after{background:#FF5A1F;box-shadow:inset 0 0 0 2px #FF5A1F}
+.ab-ph-step{opacity:0;transform:translateY(32px);transition:opacity .6s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.ab-ph-col.in .ab-ph-step{opacity:1;transform:none}
+.ab-ph-head{margin-bottom:12px}.ab-ph-head h3{font-size:30px}
 .ab-quotes{grid-template-columns:1fr!important}
 .ab-cta-row{flex-direction:column;align-items:flex-start!important;gap:28px}
 }
@@ -726,7 +740,7 @@ class C_V01_Index extends DCLogic {
     if (this.abIO) { this.abIO.disconnect(); this.abIO = null; }
     if (!root) { this.abEls = []; return; }
     const still = this.reduced();
-    const reveal = Array.from(root.querySelectorAll('.ab-r, .ab-drop, .ab-sk'));
+    const reveal = Array.from(root.querySelectorAll('.ab-r, .ab-drop, .ab-sk, .ab-ph-col'));
     if (still || !window.IntersectionObserver) reveal.forEach((el) => el.classList.add('in'));
     else {
       this.abIO = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); this.abIO.unobserve(en.target); } }), { rootMargin: '0px 0px -10% 0px' });
@@ -840,6 +854,7 @@ class C_V01_Index extends DCLogic {
       if (m === 'enter') p = (vh - r.top) / (vh * 0.85);
       else if (m === 'read') p = (vh * 0.85 - r.top) / (vh * 0.45 + r.height * 0.6);
       else if (m === 'through') p = (vh * 0.8 - r.top) / (vh * 0.5 + r.height * 0.3);
+      else if (m === 'pin') p = -r.top / Math.max(1, r.height - vh);
       else {
         // Stacked case cards: a card starts shrinking back once the next card begins sliding over it.
         const next = el.nextElementSibling;
@@ -1275,10 +1290,15 @@ ${(v.isAbout) ? html`
 <div class="ab-hs-foot"><span class="ab-hs-tab" style="--i: 0"><i></i>Azalea</span><span class="ab-hs-tab" style="--i: 1"><i></i>Harvey Nash E&P</span><span class="ab-hs-tab" style="--i: 2"><i></i>Jumpa</span><span class="ab-hs-tab" style="--i: 3"><i></i>Swaae Autos</span><span class="ab-hs-tab" style="--i: 4"><i></i>Xentrahub</span><span class="ab-hs-tab" style="--i: 5"><i></i>Onera Portal</span><span class="ab-hs-tab" style="--i: 6"><i></i>Gatepass</span></div>
 </div>
 </section>
-<section style="padding: 40px 0 180px">
-<div class="ab-two" style="position: relative; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; margin-bottom: 72px"><span class="ab-note ab-sk" aria-hidden="true" style="right: 0; top: -30px; color: #FF5A1F"><span class="ab-note-arrow flip"><svg class="ab-sk-svg" viewBox="0 0 120 50" aria-hidden="true"><path pathLength="1" d="M6,40 C30,8 72,4 108,22"/><path pathLength="1" d="M94,10 L109,22 L92,30"/></svg></span><span class="ab-hand">promise</span></span><p class="ab-lab" style="">Process</p><h2 class="ab-drop" style="margin: 0; font-size: clamp(40px, 5.4vw, 84px); font-weight: 400; letter-spacing: -.045em; line-height: .96" aria-label="Five steps. Zero drama."><span aria-hidden="true"><span class="ab-dm"><span class="ab-dw" style="--i: 0">Five</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 1">steps.</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 2">Zero</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 3">drama.</span></span> </span></h2></div>
-<div class="ab-steps" data-p="through"><div class="ab-step" style="--i: 0"><p class="ab-lab" style="margin-top: 12px">01</p><h3 style="margin: 28px 0 12px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; letter-spacing: -.03em">We talk</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A4740">You talk, I listen. Properly. Then I ask the questions you were hoping I wouldn't.</p></div><div class="ab-step" style="--i: 1"><p class="ab-lab" style="margin-top: 12px">02</p><h3 style="margin: 28px 0 12px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; letter-spacing: -.03em">Direction</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A4740">One clear look, agreed before a single screen gets drawn. No surprises later.</p></div><div class="ab-step" style="--i: 2"><p class="ab-lab" style="margin-top: 12px">03</p><h3 style="margin: 28px 0 12px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; letter-spacing: -.03em">The system</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A4740">Type, colour, components. The rules everything follows, so anyone can pick it up later.</p></div><div class="ab-step" style="--i: 3"><p class="ab-lab" style="margin-top: 12px">04</p><h3 style="margin: 28px 0 12px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; letter-spacing: -.03em">Design</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A4740">Real pages, real content, clickable early with AI.</p></div><div class="ab-step" style="--i: 4"><p class="ab-lab" style="margin-top: 12px">05</p><h3 style="margin: 28px 0 12px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 400; letter-spacing: -.03em">Launch</h3><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A4740">Built with a dev I trust when it needs one. Live, handed over and documented.</p></div></div>
-<span class="ab-aside ab-sk" style="margin-top: 36px"><span class="ab-aside-star"><svg class="ab-sk-svg" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20,4 L24,16 L36,17 L26,24 L30,36 L20,29 L10,36 L14,24 L4,17 L16,16 Z"/></svg></span><span class="ab-hand">step 6: we celebrate. not optional.</span></span>
+<section class="ab-ph" data-p="pin">
+<div class="ab-ph-pin">
+<div class="ab-ph-top">
+<div style="position: relative"><span class="ab-note ab-sk" aria-hidden="true" style="left: 230px; top: -34px; color: #FF5A1F"><span class="ab-note-arrow flip"><svg class="ab-sk-svg" viewBox="0 0 120 50" aria-hidden="true"><path pathLength="1" d="M6,40 C30,8 72,4 108,22"/><path pathLength="1" d="M94,10 L109,22 L92,30"/></svg></span><span class="ab-hand">promise</span></span><p class="ab-lab" style="">Process</p><h2 class="ab-drop" style="margin: 24px 0 0; font-size: clamp(40px, 5.4vw, 84px); font-weight: 400; letter-spacing: -.045em; line-height: .96" aria-label="Four steps. Zero drama."><span aria-hidden="true"><span class="ab-dm"><span class="ab-dw" style="--i: 0">Four</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 1">steps.</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 2">Zero</span></span> <span class="ab-dm"><span class="ab-dw" style="--i: 3">drama.</span></span> </span></h2></div>
+<p class="ab-ph-intro">From the first call to launch day. Every step has a point, and you always know which one we're on.</p>
+</div>
+<div class="ab-ph-grid"><div class="ab-ph-col" style="--i: 0"><div class="ab-ph-step"><div class="ab-ph-head"><h3>Discover</h3><span class="ab-ph-pill">01</span></div><ul><li>We talk. I listen. Properly.</li><li>Goals, users, the brief behind the brief</li><li>Scope, budget and timeline</li><li>What “done” actually looks like</li></ul></div></div><div class="ab-ph-col" style="--i: 1"><div class="ab-ph-step"><div class="ab-ph-head"><h3>Define</h3><span class="ab-ph-pill">02</span></div><ul><li>Sitemap and user flows</li><li>Information architecture</li><li>Visual direction, agreed early</li><li>Design system foundations</li></ul></div></div><div class="ab-ph-col" style="--i: 2"><div class="ab-ph-step"><div class="ab-ph-head"><h3>Design</h3><span class="ab-ph-pill">03</span></div><ul><li>Real pages, real content</li><li>Desktop and mobile, every state</li><li>Clickable prototype, early, with AI</li><li>Feedback rounds that go somewhere</li></ul></div></div><div class="ab-ph-col" style="--i: 3"><div class="ab-ph-step"><div class="ab-ph-head"><h3>Deliver</h3><span class="ab-ph-pill">04</span></div><ul><li>Built with devs I trust</li><li>QA and launch</li><li>Handoff and documentation</li><li>Something anyone can pick up later</li></ul></div></div></div>
+<span class="ab-aside ab-sk" style="margin-top: 28px"><span class="ab-aside-star"><svg class="ab-sk-svg" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20,4 L24,16 L36,17 L26,24 L30,36 L20,29 L10,36 L14,24 L4,17 L16,16 Z"/></svg></span><span class="ab-hand">step 5: we celebrate. not optional.</span></span>
+</div>
 </section>
 <section style="padding: 0 0 180px">
 <div class="ab-two" style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px"><p class="ab-lab" style="">Why me</p>
