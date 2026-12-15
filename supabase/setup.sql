@@ -59,9 +59,9 @@ PAYSTACK CHECKOUT', 'Home finds and decor for students and homeowners in Ile-Ife
 (1, 'Onera Portal', 'Web app', 'SaaS', 'SaaS · Creative services', 'Contracts, invoices and clients. One login.', '2026', 'PRODUCT DESIGN
 UI/UX DESIGN
 WORKING PROTOTYPE', 'A client portal and back office for studios: e-sign, invoices, projects, calls and messages in one place. Built to become a SaaS.', '', '#E9EEF3', '#111111', '[]'::jsonb, '{"cover": "/img/onera-cover.jpg", "hover": "/img/onera-hover.jpg", "main": "/img/onera-main.jpg", "mob1": "/img/onera-mob1.jpg", "mob2": "/img/onera-mob2.jpg", "ph1": "/img/onera-ph1.jpg", "ph2": "/img/onera-ph2.jpg", "ph3": "/img/onera-ph3.jpg", "wide": "/img/onera-wide.jpg", "sq1": "/img/onera-sq1.jpg", "sq2": "/img/onera-sq2.jpg", "sq3": "/img/onera-sq3.jpg", "sq4": "/img/onera-sq4.jpg", "p1": "/img/onera-p1.jpg", "p2": "/img/onera-p2.jpg", "bleed": "/img/onera-bleed.jpg", "close": "/img/onera-close.jpg"}'::jsonb),
-(2, 'Jumpa', 'Mobile app', 'Fintech', 'Fintech · Cross-border payments', 'Sending money, as easy as a chat.', '2026', 'PRODUCT DESIGN
-UI/UX DESIGN
-MOBILE APP', 'Cross-border payments for Africa and the diaspora. Send, swap, save and spend from one conversation, built on Stellar.', '', '#0F3D2E', '#EAF4EE', '[{"name": "Bharry", "role": "UI design"}]'::jsonb, '{"cover": "/img/jumpa-cover.jpg"}'::jsonb),
+(2, 'Jumpa', 'Mobile app', 'Fintech', 'Fintech · Cross-border payments', 'Sending money, as easy as a chat.', '2026', 'PRODUCT STRATEGY
+UX DESIGN
+USER FLOWS', 'Cross-border payments for Africa and the diaspora. Send, swap, save and spend from one conversation, built on Stellar.', '', '#0F3D2E', '#EAF4EE', '[{"name": "Bharry", "role": "UI design \u00b7 Design system"}]'::jsonb, '{"cover": "/img/jumpa-cover.jpg"}'::jsonb),
 (3, 'Harvey Nash E&P', 'Branding + web', 'Energy', 'Energy · Oil & gas', 'A brand as solid as the pipelines.', '2026', 'BRANDING
 WEB DESIGN
 DEVELOPMENT', 'Identity and website for a Lagos pipeline surveillance and construction contractor. Serious work, presented seriously.', 'https://harveynashep.com', '#0A0F13', '#E8ECEF', '[{"name": "Ola Dev", "role": "Development"}]'::jsonb, '{"cover": "/img/harvey-cover.jpg"}'::jsonb),
