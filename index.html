@@ -212,7 +212,7 @@ html.vt-next::view-transition-new(root){animation:vtUnder .9s cubic-bezier(.22,1
 .bb.bb-ball.on .bb-blob{transform:translate(-50%,-50%) scale(1) rotate(18deg)}
 .bb-ball.on,.bb-ball.on *{color:#141413!important}
 
-/* Brand palette from the sky: page transitions, menu and case-card glow. */
+/* Brand palette from the sky: page transitions and menu. */
 .cur-t{background:linear-gradient(0deg,#0045FC 0%,#0061FD 30%,#0F82FF 50%,#4BA4FE 64%,#9FD4FE 78%,#D6D6E2 90%,#FFC1C2 100%);color:#fff}
 .cur-t .cur-n{color:rgba(255,255,255,.72)}
 .mn{background:#0045FC;color:#fff}
@@ -221,8 +221,8 @@ html.vt-next::view-transition-new(root){animation:vtUnder .9s cubic-bezier(.22,1
 .mn .mn-a.cur .mn-n{color:#fff}
 .mn .mn-wa{color:rgba(255,255,255,.8)}
 .mn .ab-lab,.mn .mono{color:rgba(255,255,255,.62)}
-.ab-hc{transition:box-shadow .5s ease,transform .5s cubic-bezier(.22,1,.36,1),background .5s ease}
-.ab-hc:hover{background:radial-gradient(120% 140% at 100% 0%, #1B3FA8 0%, #14234F 45%, #141413 100%);box-shadow:0 30px 80px -24px rgba(0,69,252,.55),0 0 0 1px rgba(75,164,254,.25);transform:translateY(-4px)}
+.ab-hc{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.ab-hc:hover{transform:translateY(-4px)}
 
 .ab-dark.ab-sky{position:relative;overflow:hidden}
 .ab-sky>.ab-in{position:relative;z-index:1}
